@@ -1,6 +1,6 @@
 # Nurse Screen REST API Plan (Week 1 Deliverable)
 
-Southbound FastAPI contract defined in [schemas.py](file:///C:/Users/abhin/Downloads/Norris/app/api/schemas.py) and [routes.py](file:///C:/Users/abhin/Downloads/Norris/app/api/routes.py).
+Southbound FastAPI contract defined in [schemas.py](../../app/api/schemas.py) and [routes.py](../../app/api/routes.py).
 When running the FastAPI server (`uvicorn app.main:app --reload`), interactive OpenAPI/Swagger documentation is available at `/docs`.
 
 ## Planned Endpoints

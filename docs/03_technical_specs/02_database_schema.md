@@ -1,6 +1,6 @@
 # Database Schema Design (Week 1 Deliverable)
 
-Implemented in [models.py](file:///C:/Users/abhin/Downloads/Norris/app/db/models.py) and migrated via [0001_initial_schema.py](file:///C:/Users/abhin/Downloads/Norris/alembic/versions/0001_initial_schema.py).
+Implemented in [models.py](../../app/db/models.py) and migrated via [0001_initial_schema.py](../../alembic/versions/0001_initial_schema.py).
 Supports **PostgreSQL 16** for Docker/deployment and **SQLite** for fast local unit tests.
 
 ## Tables

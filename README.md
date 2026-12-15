@@ -11,7 +11,7 @@ Bridges hospital EHR updates (**HL7 v2.5 over MLLP**) and modern **HL7 FHIR R4**
 - SQLAlchemy 2.0 relational schema + initial Alembic migration (`0001_initial_schema`)
 - Synthetic HL7 v2.5 sample corpus (`samples/valid/` & `samples/invalid/` + `samples/manifest.json`)
 - Nurse Screen REST API contract (`app/api/schemas.py`, `app/api/routes.py`, `GET /gateway/health` live)
-- HL7 v2.5 study notes, database ERD, and API plan in `docs/`
+- HL7 v2.5 study notes, database ERD, API plan, proposals, and reports organized in [docs/](docs/README.md)
 
 ## Quick Start
 
