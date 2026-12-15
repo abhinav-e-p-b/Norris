@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     mllp_host: str = "0.0.0.0"
     mllp_port: int = 2575
     mllp_tls_enabled: bool = False
+    mllp_read_timeout: float = 30.0
+    mllp_max_frame_bytes: int = 1_048_576
 
     outbound_mllp_host: str = "127.0.0.1"
     outbound_mllp_port: int = 2576
