@@ -22,10 +22,15 @@ The **Norris HL7 Integration Gateway** acts as the bidirectional translator betw
 - **Nurse Screen REST API Plan:** Defined Pydantic v2 schemas in [app/api/schemas.py](app/api/schemas.py), route contracts in [app/api/routes.py](app/api/routes.py) (`GET /gateway/health` live; Week 5 routes returning `501` in OpenAPI), and [03_nurse_screen_api_plan.md](docs/03_technical_specs/03_nurse_screen_api_plan.md).
 - **Automated Verification:** Added unit tests (`tests/test_models.py`, `tests/test_samples.py`, `tests/test_api_plan.py`) and verified `pytest` and `ruff`.
 
-### Week 2 — Network Listener (MLLP) & Hospital EHR Simulator *(Next)*
-- **Async MLLP TCP Server (`app/mllp/`):** Build an `asyncio` TCP listener on port `2575` that handles concurrent connections and extracts/writes MLLP-framed payloads (`0x0B ... 0x1C 0x0D`).
-- **Hospital EHR Simulator (`simulators/`):** Build a TCP client simulator that reads synthetic HL7 messages from `samples/` and transmits them over MLLP to the gateway listener.
-- **Connection & Framing Tests (`tests/`):** Verify multi-message streaming, frame boundary handling, and clean TCP teardown between the simulator and MLLP server.
+### Week 2 — Network Listener (MLLP) & Hospital EHR Simulator *(Completed)*
+- **MLLP Framing & Async Client ([app/mllp/framing.py](app/mllp/framing.py), [app/mllp/client.py](app/mllp/client.py)):** Implemented `0x0B ... 0x1C 0x0D` encoding/decoding, line-ending normalization (`\r`), incremental chunked-TCP frame decoding, size/timeout guards, and persistent `MLLPClient`.
+- **Async MLLP TCP Server ([app/mllp/server.py](app/mllp/server.py)):** Built concurrent `asyncio` MLLP listener (`MLLPServer`) supporting multi-message persistent connections, pluggable message handlers, transport `AA`/`AE`/`AR` acknowledgements, and graceful teardown.
+- **Hospital EHR Simulator & CLI ([simulators/ehr_sender.py](simulators/ehr_sender.py), [app/cli.py](app/cli.py)):** Built synthetic EHR MLLP sender (`EHRSimulator`) with single-file/manifest batch streaming (`adt`, `valid`, `invalid`, `all`), persistent vs. per-message modes, and CLI commands (`hl7-gateway mllp-serve`, `hl7-gateway ehr-simulate`).
+- **Connection & Framing Tests ([tests/test_mllp_framing.py](tests/test_mllp_framing.py), [tests/test_mllp_server_and_simulator.py](tests/test_mllp_server_and_simulator.py)):** Verified chunked frames, multi-frame packets, 10x concurrent clients, framing-error isolation, idle timeouts, and simulator round-trips; documented in [04_mllp_transport_and_ehr_simulator.md](docs/03_technical_specs/04_mllp_transport_and_ehr_simulator.md) and [week_02_progress_report.pdf](docs/02_weekly_reports/week_02_progress_report.pdf).
+
+### Week 3 — HL7 v2.5 Parser & Admit/Discharge (`A01`/`A03`) *(Next)*
+- **HL7 Parser & DB Handlers (`app/v2/`, `app/handlers/`):** Parse incoming `ADT^A01` (Admit) and `ADT^A03` (Discharge) payloads with `python-hl7` and persist live room/bed occupancy into `patient_stay` and `room`.
+- **Positive Reply (`ACK AA`) Generator (`app/v2/ack.py`):** Plug full HL7 `ACK` generation into `MLLPServer` and test end-to-end admit/discharge flows with the EHR simulator.
 
 > Full 10-week schedule & milestones: [01_hl7_10week_master_plan.pdf](docs/01_plans_and_proposals/01_hl7_10week_master_plan.pdf)
 
@@ -50,7 +55,7 @@ Norris/
 │
 ├── app/                                  # Main Python gateway application
 │   ├── __init__.py                       # Package metadata & version
-│   ├── cli.py                            # Typer CLI (db-init, samples-list, config-show)
+│   ├── cli.py                            # Typer CLI (db-init, samples-list, config-show, mllp-serve, ehr-simulate)
 │   ├── config.py                         # Pydantic Settings configuration loader
 │   ├── main.py                           # FastAPI application factory & router registration
 │   ├── api/                              # Southbound Nurse Screen REST API
@@ -62,7 +67,10 @@ Norris/
 │   │   ├── base.py                       # Engine, SQLite FK pragma, and session factory helpers
 │   │   └── models.py                     # 8 ORM tables + constraints & relationships
 │   ├── mllp/                             # [Week 2/6] MLLP framing, async TCP server & client
-│   │   └── __init__.py
+│   │   ├── __init__.py
+│   │   ├── client.py                     # Reusable persistent/single-shot async MLLP TCP client
+│   │   ├── framing.py                    # 0x0B..0x1C0x0D encode/decode & incremental stream decoder
+│   │   └── server.py                     # Concurrent asyncio MLLP TCP server & transport ACK builder
 │   ├── v2/                               # [Week 3/4/6] HL7 v2.5 parser, validator, ACK & ORU builders
 │   │   └── __init__.py
 │   ├── handlers/                         # [Week 3/4] Inbound ADT handlers (A01, A02, A03, A08)
@@ -83,11 +91,14 @@ Norris/
 │   │   ├── 04_smart_nurse_call_system_proposal.pdf
 │   │   └── 04_smart_nurse_call_system_proposal.tex
 │   ├── 02_weekly_reports/                # Weekly progress reports
-│   │   └── week_01_progress_report.pdf
+│   │   ├── week_01_progress_report.pdf
+│   │   ├── week_02_progress_report.pdf
+│   │   └── week_02_progress_report.tex
 │   ├── 03_technical_specs/               # Engineering specs & design docs
 │   │   ├── 01_hl7_v2_study_notes.md      # HL7 v2.5 message anatomy, ACK/ERR codes & MLLP framing
 │   │   ├── 02_database_schema.md         # Table reference & Mermaid ERD
-│   │   └── 03_nurse_screen_api_plan.md   # Southbound REST API contract & example payloads
+│   │   ├── 03_nurse_screen_api_plan.md   # Southbound REST API contract & example payloads
+│   │   └── 04_mllp_transport_and_ehr_simulator.md  # Week 2 MLLP & EHR simulator technical spec
 │   └── 04_reference_materials/           # Background HL7 standards material
 │       ├── hl7_standards_overview.docx
 │       └── hl7_standards_overview.pdf
@@ -99,11 +110,14 @@ Norris/
 │   └── invalid/                          # Missing segments, bad version/type/proc ID, malformed & replay
 │
 ├── simulators/                           # [Week 2/6] EHR sender & downstream receiver simulators
-│   └── __init__.py
+│   ├── __init__.py
+│   └── ehr_sender.py                     # Synthetic Hospital EHR MLLP TCP sender & CLI
 │
 └── tests/                                # Automated pytest suite
     ├── conftest.py                       # Isolated SQLite DB & FastAPI TestClient fixtures
     ├── test_api_plan.py                  # Tests /gateway/health, OpenAPI routes & 501 stubs
+    ├── test_mllp_framing.py              # Unit tests for MLLP framing & incremental decoding
+    ├── test_mllp_server_and_simulator.py # Integration tests for MLLP server, EHR sim & CLI
     ├── test_models.py                    # Tests schema creation, relationships & MSH-10 uniqueness
     └── test_samples.py                   # Validates sample manifest & python-hl7 parsing
 ```
@@ -130,6 +144,11 @@ ruff check .
 hl7-gateway samples-list
 hl7-gateway config-show
 uvicorn app.main:app --reload
+
+# 6. Run Week 2 MLLP listener & Hospital EHR simulator (in two terminals)
+hl7-gateway mllp-serve
+hl7-gateway ehr-simulate --category adt
+# Or directly: python -m simulators.ehr_sender --category valid
 ```
 
 ### Start Local PostgreSQL & HAPI FHIR Containers
