@@ -1,0 +1,179 @@
+\documentclass[10pt,a4paper]{article}
+
+% ------------------------------------------------------------------
+%  Packages
+% ------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[top=1.7cm,bottom=1.7cm,left=1.8cm,right=1.8cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{tabularx,booktabs}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+% ------------------------------------------------------------------
+%  Report Details
+% ------------------------------------------------------------------
+\newcommand{\projectTitle}{HL7 Integration Gateway for Smart Nurse Call System}
+\newcommand{\companyName}{Norris Automation}
+\newcommand{\memberA}{Abhinave P B}
+\newcommand{\memberB}{Sreehari P S}
+
+% ------------------------------------------------------------------
+%  Colours & Styling
+% ------------------------------------------------------------------
+\definecolor{primary}{HTML}{0B3C5D}       % Deep Healthcare Blue
+\definecolor{secondary}{HTML}{328CC1}     % Tech Blue
+\definecolor{darkslate}{HTML}{1D2731}     % Dark Slate Text
+\definecolor{successgreen}{HTML}{1E6F50}  % Status Green
+\definecolor{lightgrey}{HTML}{F9FAFB}      % Soft Card Background
+\definecolor{softgreen}{HTML}{ECFDF5}      % Status Box Background
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\tabcolsep}{5pt}
+\setlist{itemsep=2pt,topsep=2pt,parsep=0pt}
+\renewcommand{\arraystretch}{1.22}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\titleformat{\section}{\sffamily\large\bfseries\color{primary}}{\thesection}{0.6em}{}[\vspace{-2pt}\color{secondary}\rule{\textwidth}{0.8pt}]
+\titleformat{\subsection}{\sffamily\normalsize\bfseries\color{primary}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.0em}{0.4em}
+\titlespacing*{\subsection}{0pt}{0.65em}{0.2em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{primary}\textbf{\companyName} \textbar\ \projectTitle}
+\fancyhead[R]{\sffamily\footnotesize\color{gray}Weekly Progress Report --- Week 2}
+\fancyfoot[C]{\sffamily\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+
+\newtcolorbox{statusbox}[1][]{enhanced,breakable,colback=softgreen,colframe=successgreen,
+  boxrule=0pt,leftrule=3.5pt,arc=2pt,left=9pt,right=9pt,top=7pt,bottom=7pt,#1}
+\newtcolorbox{challengebox}[1][]{enhanced,breakable,colback=lightgrey,colframe=primary,
+  boxrule=0pt,leftrule=3.5pt,arc=2pt,left=9pt,right=9pt,top=7pt,bottom=7pt,#1}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% ------------------------------------------------------------------
+%  Header Block
+% ------------------------------------------------------------------
+\begin{minipage}[t]{0.66\textwidth}
+  {\sffamily\fontsize{17}{21}\selectfont\bfseries\color{primary} Weekly Progress Report: Week 2\par}
+  \vspace{0.12cm}
+  {\sffamily\large\color{secondary}\textbf{\projectTitle}\par}
+  \vspace{0.08cm}
+  {\sffamily\small\color{darkslate}\textbf{Organization:} \companyName\ \textbar\ \textbf{Update:} Week 2\par}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\textwidth}
+  \raggedleft
+  \sffamily\footnotesize
+  \textbf{Team:} \memberA\ \& \memberB\\
+  \textbf{Platform:} Python 3.12, asyncio,\\
+  MLLP / HL7 v2.5 / Typer CLI
+\end{minipage}
+
+\vspace{0.22cm}
+\hrule height 1.2pt \relax
+\vspace{0.25cm}
+
+% ------------------------------------------------------------------
+%  1. Current Status
+% ------------------------------------------------------------------
+\section{Current Project Status}
+
+\begin{statusbox}
+\textbf{\color{successgreen}Overall Status: On Track (Week 2 Completed)}\par
+In Week 2, we built the live network listener (MLLP server) and our fake Hospital EHR sender tool so synthetic HL7 messages can travel over TCP from a simulated hospital computer into our module and receive standard confirmation replies. All Week 2 code, command-line tools, and 16 new automated connection and framing tests are complete and passing (26/26 total tests passing).
+\end{statusbox}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{4.3cm}|p{2.7cm}|Y|}
+\hline
+\rowcolor{lightgrey} \textbf{Area} & \textbf{Status} & \textbf{Summary} \\ \hline
+MLLP Message Framing & \textbf{\color{successgreen}Completed} & Built the envelope encoder and decoder (\code{0x0B ... 0x1C 0x0D}) handling split network packets and back-to-back messages. \\ \hline
+Async Network Listener & \textbf{\color{successgreen}Completed} & Built the concurrent TCP server on port \code{2575} that receives multiple HL7 messages per connection and sends confirmation replies. \\ \hline
+Hospital EHR Simulator & \textbf{\color{successgreen}Completed} & Built a sender tool that transmits fake patient messages from \code{samples/} over TCP and measures reply speed. \\ \hline
+CLI Commands \& Tests & \textbf{\color{successgreen}Completed} & Added \code{mllp-serve} and \code{ehr-simulate} commands; all 26 automated tests and \code{ruff} lint checks pass. \\ \hline
+HL7 Parser \& Room Updates & \textbf{\color{secondary}Starting Next Week} & Reading patient details from Admissions/Discharges and saving them to the database begins in Week 3. \\ \hline
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------
+%  2. Tasks Completed in Week 2
+% ------------------------------------------------------------------
+\section{Tasks Completed (Week 2)}
+
+\subsection{Network Listener \& Framing Track (\memberA)}
+\begin{itemize}[leftmargin=1.3em]
+  \item \textbf{Built MLLP Framing Module (\code{app/mllp/framing.py}):} Implemented the wrapper that adds and removes HL7 network markers (\code{0x0B} at the start, \code{0x1C 0x0D} at the end), converts file line endings automatically to carriage returns (\code{\textbackslash r}), and safely decodes incoming bytes without crashing on unexpected characters.
+  \item \textbf{Built Concurrent MLLP TCP Server (\code{app/mllp/server.py}):} Built an asynchronous TCP server listening on port \code{2575} that accepts multiple hospital connections at the same time, reads several messages on a single open connection, enforces timeouts on idle sockets, and replies with standard HL7 \code{ACK} confirmations.
+  \item \textbf{Isolated Bad Network Input:} Added safeguards so if one client sends broken or unframed bytes, the listener replies with a clean reject message (\code{AR}) and closes only that connection without affecting other healthy senders.
+\end{itemize}
+
+\subsection{Hospital EHR Simulator, CLI \& Testing Track (\memberB)}
+\begin{itemize}[leftmargin=1.3em]
+  \item \textbf{Built Reusable MLLP Client (\code{app/mllp/client.py}):} Created a clean TCP client supporting both single-message sends and persistent multi-message streams with connection timeouts and clean teardown.
+  \item \textbf{Built Hospital EHR Simulator (\code{simulators/ehr\_sender.py}):} Built a test utility that loads synthetic HL7 files from \code{samples/} (Admissions, Transfers, Discharges, Updates, or broken samples), sends them over TCP to our listener, and prints the received \code{ACK} status and round-trip speed.
+  \item \textbf{Added CLI Shortcuts \& Automated Tests:} Added \code{hl7-gateway mllp-serve} and \code{hl7-gateway ehr-simulate} commands in \code{app/cli.py}, and wrote 16 new unit and integration tests covering split packets, 10 concurrent clients, error isolation, and simulator runs.
+\end{itemize}
+
+% ------------------------------------------------------------------
+%  3. Week 2 Technical Deliverable & Verification
+% ------------------------------------------------------------------
+\section{Week 2 Deliverables \& Verification Results}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.9cm}|>{\ttfamily}p{4.3cm}|Y|}
+\hline
+\rowcolor{lightgrey} \normalfont\textbf{Component} & \normalfont\textbf{Location} & \textbf{Verified Behavior} \\ \hline
+MLLP Framing & app/mllp/framing.py & Handles multiple messages in one packet, messages split byte-by-byte across chunks, size limits, and truncated streams. \\ \hline
+MLLP TCP Server & app/mllp/server.py & Tested with 10 simultaneous clients, idle read timeouts, clean shutdown, and pluggable handler hook for Week 3. \\ \hline
+EHR Simulator & simulators/ehr\_sender.py & Live loopback test sent 4 synthetic ADT events (\code{MSG001--MSG004}) and received \code{ACK=AA} in \code{0.60--1.25\,ms}. \\ \hline
+Automated Suite & tests/test\_mllp\_*.py & \textbf{26/26 tests passed} in \code{pytest} and \textbf{0 issues} in \code{ruff check}. \\ \hline
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------
+%  4. Challenges Faced & How We Handled Them
+% ------------------------------------------------------------------
+\section{Challenges Faced \& Mitigation}
+
+\begin{challengebox}
+\begin{enumerate}[leftmargin=1.2em]
+  \item \textbf{Line-Ending Differences Between Files and Network Messages:}\\
+  Sample HL7 files saved on disk use standard newline characters (\code{\textbackslash n}) so they are easy to read in an editor, whereas HL7 network standards require carriage returns (\code{\textbackslash r}) between every line.\\
+  \emph{How we handled it:} Added automatic line-ending normalization inside our framing encoder so files remain easy to read on disk while transmitted network messages follow the HL7 rule strictly.
+
+  \item \textbf{Messages Splitting or Merging Inside TCP Streams:}\\
+  Over a TCP network connection, one HL7 message can arrive broken across several small packets (even splitting the two-byte end marker), or two messages can arrive glued together in a single read.\\
+  \emph{How we handled it:} Built a stateful stream decoder (\code{MLLPFrameDecoder}) that buffers incomplete chunks safely and yields every complete message in exact order.
+
+  \item \textbf{Keeping the Server Safe from Bad or Idle Connections:}\\
+  If a faulty client sends unframed text or leaves a TCP socket open without sending data, a naive server can hang or crash.\\
+  \emph{How we handled it:} Isolated each connection inside its own async task with frame-size limits, read timeouts, and safe reject replies so other hospital connections keep working smoothly.
+\end{enumerate}
+\end{challengebox}
+
+% ------------------------------------------------------------------
+%  5. Next Week's Plan
+% ------------------------------------------------------------------
+\section{Next Week's Plan}
+
+\begin{itemize}[leftmargin=1.3em]
+  \item Build the HL7 message reader (\code{python-hl7}) to extract patient ID, name, age, gender, and room/bed from incoming \code{ADT\textasciicircum A01} (Admit) and \code{ADT\textasciicircum A03} (Discharge) messages.
+  \item Connect the MLLP listener to the PostgreSQL/SQLite database so admissions mark rooms \code{occupied} and discharges mark rooms \code{empty}.
+  \item Build the dedicated HL7 \code{ACK} (\code{AA}) reply builder and verify end-to-end database updates with automated tests.
+\end{itemize}
+
+\end{document}

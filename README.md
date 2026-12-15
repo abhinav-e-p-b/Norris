@@ -26,7 +26,7 @@ The **Norris HL7 Integration Gateway** acts as the bidirectional translator betw
 - **MLLP Framing & Async Client ([app/mllp/framing.py](app/mllp/framing.py), [app/mllp/client.py](app/mllp/client.py)):** Implemented `0x0B ... 0x1C 0x0D` encoding/decoding, line-ending normalization (`\r`), incremental chunked-TCP frame decoding, size/timeout guards, and persistent `MLLPClient`.
 - **Async MLLP TCP Server ([app/mllp/server.py](app/mllp/server.py)):** Built concurrent `asyncio` MLLP listener (`MLLPServer`) supporting multi-message persistent connections, pluggable message handlers, transport `AA`/`AE`/`AR` acknowledgements, and graceful teardown.
 - **Hospital EHR Simulator & CLI ([simulators/ehr_sender.py](simulators/ehr_sender.py), [app/cli.py](app/cli.py)):** Built synthetic EHR MLLP sender (`EHRSimulator`) with single-file/manifest batch streaming (`adt`, `valid`, `invalid`, `all`), persistent vs. per-message modes, and CLI commands (`hl7-gateway mllp-serve`, `hl7-gateway ehr-simulate`).
-- **Connection & Framing Tests ([tests/test_mllp_framing.py](tests/test_mllp_framing.py), [tests/test_mllp_server_and_simulator.py](tests/test_mllp_server_and_simulator.py)):** Verified chunked frames, multi-frame packets, 10x concurrent clients, framing-error isolation, idle timeouts, and simulator round-trips.
+- **Connection & Framing Tests ([tests/test_mllp_framing.py](tests/test_mllp_framing.py), [tests/test_mllp_server_and_simulator.py](tests/test_mllp_server_and_simulator.py)):** Verified chunked frames, multi-frame packets, 10x concurrent clients, framing-error isolation, idle timeouts, and simulator round-trips; documented in [04_mllp_transport_and_ehr_simulator.md](docs/03_technical_specs/04_mllp_transport_and_ehr_simulator.md) and [week_02_progress_report.pdf](docs/02_weekly_reports/week_02_progress_report.pdf).
 
 ### Week 3 — HL7 v2.5 Parser & Admit/Discharge (`A01`/`A03`) *(Next)*
 - **HL7 Parser & DB Handlers (`app/v2/`, `app/handlers/`):** Parse incoming `ADT^A01` (Admit) and `ADT^A03` (Discharge) payloads with `python-hl7` and persist live room/bed occupancy into `patient_stay` and `room`.
@@ -91,11 +91,14 @@ Norris/
 │   │   ├── 04_smart_nurse_call_system_proposal.pdf
 │   │   └── 04_smart_nurse_call_system_proposal.tex
 │   ├── 02_weekly_reports/                # Weekly progress reports
-│   │   └── week_01_progress_report.pdf
+│   │   ├── week_01_progress_report.pdf
+│   │   ├── week_02_progress_report.pdf
+│   │   └── week_02_progress_report.tex
 │   ├── 03_technical_specs/               # Engineering specs & design docs
 │   │   ├── 01_hl7_v2_study_notes.md      # HL7 v2.5 message anatomy, ACK/ERR codes & MLLP framing
 │   │   ├── 02_database_schema.md         # Table reference & Mermaid ERD
-│   │   └── 03_nurse_screen_api_plan.md   # Southbound REST API contract & example payloads
+│   │   ├── 03_nurse_screen_api_plan.md   # Southbound REST API contract & example payloads
+│   │   └── 04_mllp_transport_and_ehr_simulator.md  # Week 2 MLLP & EHR simulator technical spec
 │   └── 04_reference_materials/           # Background HL7 standards material
 │       ├── hl7_standards_overview.docx
 │       └── hl7_standards_overview.pdf

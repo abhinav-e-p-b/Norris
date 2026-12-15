@@ -12,11 +12,13 @@ Organized documentation for the **Norris HL7 Integration Gateway**.
 
 ### 2. Weekly Reports (`02_weekly_reports/`)
 - [week_01_progress_report.pdf](02_weekly_reports/week_01_progress_report.pdf) — Week 1 progress report and database schema deliverable
+- [week_02_progress_report.pdf](02_weekly_reports/week_02_progress_report.pdf) ([LaTeX source](02_weekly_reports/week_02_progress_report.tex)) — Week 2 progress report (MLLP listener & Hospital EHR simulator)
 
 ### 3. Technical Specs (`03_technical_specs/`)
 - [01_hl7_v2_study_notes.md](03_technical_specs/01_hl7_v2_study_notes.md) — HL7 v2.5 `ADT`/`ORU`/`ACK` & MLLP framing reference
 - [02_database_schema.md](03_technical_specs/02_database_schema.md) — Relational schema specification and ERD
 - [03_nurse_screen_api_plan.md](03_technical_specs/03_nurse_screen_api_plan.md) — Southbound FastAPI contract for the Norris Nurse Screen
+- [04_mllp_transport_and_ehr_simulator.md](03_technical_specs/04_mllp_transport_and_ehr_simulator.md) — Week 2 MLLP framing, async TCP server/client, and EHR simulator spec
 
 ### 4. Reference Materials (`04_reference_materials/`)
 - [hl7_standards_overview.pdf](04_reference_materials/hl7_standards_overview.pdf) ([Word source](04_reference_materials/hl7_standards_overview.docx)) — Overview of HL7 v2, CDA, v3, and FHIR standards
