@@ -1,0 +1,733 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------------
+%  Packages
+% ------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{array,tabularx,longtable,booktabs}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage{pgfgantt}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=primary,urlcolor=primary,citecolor=primary]{hyperref}
+
+% ------------------------------------------------------------------
+%  Team details (edit these)
+% ------------------------------------------------------------------
+\newcommand{\memberA}{Abhinave}
+\newcommand{\memberB}{[Teammate name]}
+\newcommand{\mentor}{[Mentor name]}
+
+% ------------------------------------------------------------------
+%  Colours and helpers
+% ------------------------------------------------------------------
+\definecolor{primary}{HTML}{0B6E75}
+\definecolor{accent}{HTML}{E07A1F}
+\definecolor{lightbg}{HTML}{EEF4F5}
+\definecolor{codebg}{HTML}{F5F7F8}
+\definecolor{ink}{HTML}{22313F}
+
+\newcommand{\hdr}[1]{\textcolor{white}{\bfseries #1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=3pt}
+
+% Section styling
+\titleformat{\section}{\sffamily\Large\bfseries\color{primary}}{\thesection}{0.6em}{}[\vspace{-0.2em}\color{primary}\titlerule]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{accent}}{}{0em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.6em}
+
+% Header / footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{primary}Smart Nurse Call System (SNCS)}
+\fancyhead[R]{\sffamily\small\color{gray}Project Proposal}
+\fancyfoot[C]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Callout boxes
+\newtcolorbox{callout}[1][]{enhanced,breakable,colback=lightbg,colframe=primary,
+  boxrule=0pt,leftrule=3pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,#1}
+\newtcolorbox{warnbox}[1][]{enhanced,breakable,colback=accent!8,colframe=accent,
+  boxrule=0pt,leftrule=3pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,#1}
+
+% Code listings
+\lstdefinestyle{sncs}{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{primary!40},
+  breaklines=true, columns=fullflexible, keepspaces=true,
+  keywordstyle=\color{primary}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{accent!85!black},
+  showstringspaces=false, xleftmargin=4pt, xrightmargin=4pt,
+  aboveskip=6pt, belowskip=6pt
+}
+\lstset{style=sncs}
+
+% TikZ styles
+\tikzset{
+  box/.style={rounded corners=3pt,draw=primary,fill=white,thick,minimum height=1.1cm,
+    align=center,font=\footnotesize,text width=2.7cm},
+  store/.style={cylinder,shape border rotate=90,aspect=0.25,draw=primary,fill=lightbg,thick,
+    minimum height=1.2cm,minimum width=2.2cm,align=center,font=\footnotesize},
+  arr/.style={-{Stealth[length=2.4mm]},thick,color=ink!75},
+  darr/.style={-{Stealth[length=2.4mm]},thick,dashed,color=ink!75},
+  barr/.style={{Stealth[length=2.4mm]}-{Stealth[length=2.4mm]},thick,color=ink!75},
+  cluster/.style={rounded corners=6pt,draw=#1,dashed,thick,inner sep=9pt},
+  state/.style={rounded corners=8pt,draw=primary,fill=lightbg,thick,minimum height=1cm,
+    minimum width=2.4cm,align=center,font=\small},
+}
+
+\begin{document}
+
+% ------------------------------------------------------------------
+%  Title page
+% ------------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[primary] (current page.north west) rectangle ([yshift=-10.5cm]current page.north east);
+  \fill[accent] ([yshift=-10.5cm]current page.north west) rectangle ([yshift=-10.8cm]current page.north east);
+  \node[anchor=north west,text=white,inner sep=0,text width=15.5cm,align=left]
+    at ([xshift=2.2cm,yshift=-3.2cm]current page.north west)
+    {\sffamily
+     {\large\bfseries PROJECT PROPOSAL}\\[0.7cm]
+     {\fontsize{32}{36}\selectfont\bfseries Smart Nurse Call\\[0.1cm] System (SNCS)}\\[0.7cm]
+     {\Large Context-aware nurse alerts using HL7 v2, FHIR and Python}};
+\end{tikzpicture}
+\vspace*{9.2cm}
+
+{\sffamily
+\begin{tabular}{@{}p{3.2cm}p{11cm}@{}}
+  \textbf{\textcolor{primary}{Team}} & \memberA{} and \memberB{} \\
+  \textbf{\textcolor{primary}{Mentor}} & \mentor{} \\
+  \textbf{\textcolor{primary}{Duration}} & 12 weeks, two-person team \\
+  \textbf{\textcolor{primary}{Implementation}} & Python 3.12 (FastAPI, asyncio, SQLAlchemy) \\
+  \textbf{\textcolor{primary}{Standards}} & HL7 v2 (ADT messages), HL7 FHIR R4 (REST/JSON) \\
+  \textbf{\textcolor{primary}{Date}} & November 2026 \\
+\end{tabular}}
+
+\vfill
+\begin{warnbox}
+\small\textbf{Synthetic data only.} This is an academic prototype. It must never be connected to a real hospital system or to real patient data. All patients, staff and messages in development and demos are fabricated test data.
+\end{warnbox}
+\end{titlepage}
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+\newpage
+
+% ------------------------------------------------------------------
+\section{Executive Summary}
+% ------------------------------------------------------------------
+A traditional hospital nurse call system is isolated hardware: a button, a light and a buzzer. It can say only that \emph{someone in room 101 pressed something}. It does not know who the patient is, which nurse is responsible, or whether anyone has responded.
+
+The \textbf{Smart Nurse Call System (SNCS)} is a software layer that connects call buttons to the hospital's clinical data using the healthcare standards \textbf{HL7 v2} and \textbf{HL7 FHIR}. With it, a button press becomes:
+
+\begin{callout}
+\emph{``Mr.\ John Smith in room 101 needs help. Nurse Jane is assigned to him. She has been notified. If she does not respond within 60 seconds, a backup nurse is alerted. Every step is recorded.''}
+\end{callout}
+
+This version of the proposal is scoped for \textbf{two students, twelve weeks and a Python-only implementation}, as required by our mentor. Compared with a full production design, it replaces heavy tools (Java-based Mirth Connect, React Native, a separate Node.js service) with a compact Python stack, and it fixes a clear list of must-have, should-have and could-have features so the project can finish on time.
+
+\textbf{Deliverables at the end of week 12:}
+\begin{itemize}
+  \item A working end-to-end prototype: admit a patient, press a button, route to the right nurse, escalate if ignored, and log the result to a FHIR server.
+  \item A charge-nurse dashboard and a mobile-friendly nurse web app.
+  \item An analytics page showing response times.
+  \item Automated tests, a load test, a final report and a live demo.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{The Problem}
+% ------------------------------------------------------------------
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{4.6cm}Y@{}}
+\toprule
+\rowcolor{primary}\hdr{Traditional nurse call} & \hdr{What goes wrong} \\
+\midrule
+Button turns on a light and a buzzer & Nobody knows \emph{who} the patient is or \emph{why} they called. \\
+Alerts go to a central station & The wrong nurse may respond, or nobody does. \\
+No digital record & Response times are never measured, so they cannot be improved. \\
+Isolated from the EHR & Staff look up patient and assignment details by hand. \\
+Every call sounds the same & Nurses suffer ``alarm fatigue'' and may start to ignore alerts. \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+SNCS targets exactly these gaps: \textbf{who} gets told, \textbf{how fast}, and \textbf{with what context}.
+
+% ------------------------------------------------------------------
+\section{The Solution in Plain English}
+% ------------------------------------------------------------------
+SNCS sits between three worlds. It never replaces the hospital's record system; it plugs into it.
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.2cm]
+  \node[box,text width=3.6cm] (room) {\textbf{The room}\\buttons and sensors};
+  \node[box,text width=3.6cm,fill=primary!12,right=of room] (sncs) {\textbf{SNCS}\\routing and logic};
+  \node[box,text width=3.6cm,right=of sncs] (hosp) {\textbf{Hospital IT}\\EHR: patients, staff};
+  \draw[barr] (room) -- (sncs);
+  \draw[barr] (sncs) -- (hosp);
+\end{tikzpicture}
+\end{center}
+
+SNCS does four things:
+\begin{enumerate}
+  \item \textbf{Knows who is in each room}, by listening to admission, transfer and discharge messages (HL7 v2 ADT).
+  \item \textbf{Detects the call} from a button or sensor in real time (MQTT).
+  \item \textbf{Routes it to the right nurse}, the one assigned to that patient and currently on shift (FHIR).
+  \item \textbf{Records everything} back as a FHIR \code{Task}, so response times become data.
+\end{enumerate}
+
+\subsection{Key terms}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{2.6cm}Y p{4.2cm}@{}}
+\toprule
+\rowcolor{primary}\hdr{Term} & \hdr{Meaning} & \hdr{Analogy} \\
+\midrule
+EHR & Electronic Health Record: the hospital's main patient database. & The hospital's memory \\
+HL7 v2 & Older pipe-delimited messaging standard, still used by most hospitals. & Telegrams \\
+FHIR & Modern web-style (REST and JSON) healthcare API standard. & A normal web API \\
+ADT & Admit, Discharge, Transfer messages. & ``Patient moved to bed 5'' notices \\
+MLLP & The TCP framing that wraps HL7 v2 messages. & The envelope \\
+MQTT & Lightweight publish/subscribe messaging for small devices. & A walkie-talkie for sensors \\
+FHIR Task & A record of work to be done, such as ``respond to call''. & A ticket in a helpdesk \\
+\bottomrule
+\end{tabularx}
+
+% ------------------------------------------------------------------
+\section{Scope and Design Decisions for 12 Weeks}
+% ------------------------------------------------------------------
+\subsection{What changed from the original proposal, and why}
+
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.1cm}Y Y@{}}
+\toprule
+\rowcolor{primary}\hdr{Area} & \hdr{Original} & \hdr{This version (Python)} \\
+\midrule
+HL7 v2 intake & Mirth Connect (Java) & Python asyncio MLLP listener with the \code{hl7} library. One less system to install, and the whole team can read it. \\
+Backend & NestJS or FastAPI & \textbf{FastAPI} with asyncio: async I/O, built-in WebSockets, automatic API docs. \\
+FHIR client & Node.js (fhir.js) & \code{fhirpy} (or \code{httpx} with \code{fhir.resources} models). \\
+Device messaging & Mosquitto + Socket.io & Mosquitto + \code{aiomqtt}; WebSockets from FastAPI. \\
+Alarm queue & Redis & PostgreSQL table with stored deadlines plus an asyncio loop. Redis becomes optional. \\
+Nurse app & React Native & Mobile-friendly web app (PWA) served by FastAPI; optional Telegram bot for real phone alerts. \\
+Dashboard & React or Vue & FastAPI + Jinja2 + HTMX; charts with Plotly. \\
+Hardware & ESP32 (C++ implied) & ESP32 running \textbf{MicroPython}, with a pure-Python simulator as the default. \\
+\bottomrule
+\end{tabularx}
+
+\begin{callout}
+\textbf{Trade-off, stated honestly.} Dropping Mirth removes its graphical channel management and its production-grade message queuing. For a prototype with synthetic traffic this is acceptable, and it keeps the project fully in Python. Dropping React Native means the nurse app is a web page, not an installable native app. The architecture still allows a native client later because it talks to the same REST and WebSocket API.
+\end{callout}
+
+\subsection{Feature priorities (MoSCoW)}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{2.4cm}Y@{}}
+\toprule
+\rowcolor{primary}\hdr{Priority} & \hdr{Features} \\
+\midrule
+Must have & ADT A01/A02/A03 ingestion; live room roster; MQTT call detection; routing to the assigned nurse; acknowledge flow; FHIR \code{Task} create and update; escalation chain; charge-nurse dashboard. \\
+Should have & Nurse web app; priority levels; analytics page; device heartbeat monitoring; offline cache and write queue; TLS and login. \\
+Could have & ESP32 hardware buttons; Telegram bot alerts; ADT A08 updates; quiet-hours batching; Redis. \\
+Won't have (now) & Native mobile app; BLE indoor location; real hospital integration; HIPAA or DPDP certification. \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\textbf{Effort budget.} Two people for 12 weeks is 24 person-weeks. Assuming roughly 10 hours per person per week alongside coursework (adjust to your real timetable), that is about 240 hours. The ``must have'' list is sized to fit comfortably inside that, with the rest as stretch goals.
+
+% ------------------------------------------------------------------
+\section{Technology Stack}
+% ------------------------------------------------------------------
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.2cm}p{4.4cm}Y@{}}
+\toprule
+\rowcolor{primary}\hdr{Layer} & \hdr{Tool} & \hdr{Why} \\
+\midrule
+Language & Python 3.12 & Mentor requirement; strong libraries for every layer. \\
+Web framework & FastAPI + Uvicorn & Async, REST and WebSocket in one framework, typed models with Pydantic. \\
+HL7 v2 parsing & \code{hl7} (python-hl7) & Simple parsing of segments and fields. Alternative: \code{hl7apy}. \\
+MLLP listener & Python \code{asyncio} streams & MLLP framing is only a few lines. \\
+FHIR client & \code{fhirpy}, \code{fhir.resources} & Async FHIR REST client and validated resource models. \\
+FHIR server (dev) & HAPI FHIR in Docker & Free, standard-compliant, runs locally with synthetic data. \\
+MQTT & Mosquitto + \code{aiomqtt} & Tiny and reliable for button signals. \\
+Database & PostgreSQL, SQLAlchemy 2.0, Alembic & Relational model, migrations. SQLite for quick unit tests. \\
+Scheduling & asyncio background loop & Escalation deadlines are stored in the database, so they survive restarts. \\
+Web UI & Jinja2, HTMX, Plotly & Server-rendered pages, live updates over WebSocket, no separate JS build. \\
+Auth & PyJWT, passlib & Role-based access: nurse, charge nurse, admin. \\
+Hardware & ESP32 + MicroPython & Same language on the device. Simulator as fallback. \\
+Testing & pytest, pytest-asyncio, Locust & Unit, integration and load testing. \\
+DevOps & Docker Compose, ruff, GitHub & One command brings up Postgres, Mosquitto, HAPI FHIR. \\
+\bottomrule
+\end{tabularx}
+
+% ------------------------------------------------------------------
+\section{System Architecture}
+% ------------------------------------------------------------------
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+  % Row A
+  \node[box] (btn) at (0,5.7) {Call button or bed sensor\\(ESP32 / simulator)};
+  \node[box] (ehr) at (11.6,5.7) {EHR\\(HL7 simulator)};
+  % Row B
+  \node[box] (broker) at (0,3.8) {Mosquitto\\MQTT broker};
+  \node[box,fill=primary!10,text width=3.4cm] (ingest) at (5.8,3.8) {Event ingest\\(MQTT subscriber)};
+  \node[box] (mllp) at (11.6,3.8) {MLLP listener\\(\code{hl7} library)};
+  % Row C
+  \node[store] (db) at (0,1.9) {PostgreSQL};
+  \node[box,fill=primary!10,text width=3.4cm] (route) at (5.8,1.9) {Routing and escalation engine};
+  \node[box] (fhir) at (11.6,1.9) {FHIR server\\(HAPI FHIR)};
+  % Row D
+  \node[box,fill=primary!10,text width=3.4cm] (api) at (5.8,0) {FastAPI\\REST + WebSocket};
+  % Row E
+  \node[box,text width=3.6cm] (dash) at (2.2,-2.2) {Charge-nurse dashboard\\(Jinja2 + HTMX)};
+  \node[box,text width=3.6cm] (nurse) at (9.4,-2.2) {Nurse web app\\(optional Telegram bot)};
+
+  \draw[arr] (btn) -- node[right,font=\scriptsize]{publish} (broker);
+  \draw[arr] (broker) -- node[above,font=\scriptsize]{MQTT} (ingest);
+  \draw[arr] (ehr) -- node[left,font=\scriptsize]{HL7 v2 ADT} (mllp);
+  \draw[arr] (mllp) -- node[above,font=\scriptsize]{events} (ingest);
+  \draw[arr] (ingest) -- (route);
+  \draw[barr] (route) -- node[above,font=\scriptsize]{SQL} (db);
+  \draw[barr] (route) -- node[above,font=\scriptsize]{FHIR REST} (fhir);
+  \draw[arr] (route) -- (api);
+  \draw[arr] (api) -- node[left,font=\scriptsize]{WebSocket} (dash);
+  \draw[arr] (api) -- node[right,font=\scriptsize]{push} (nurse);
+
+  \begin{scope}[on background layer]
+    \node[cluster=accent,fit=(btn)(broker),label={[font=\footnotesize\bfseries,text=accent]above:Hospital room (IoT)}] {};
+    \node[cluster=primary,fit=(ingest)(route)(api),label={[font=\footnotesize\bfseries,text=primary]above:SNCS core (Python)}] {};
+    \node[cluster=ink,fit=(ehr)(mllp)(fhir),label={[font=\footnotesize\bfseries,text=ink]above:Hospital IT (HL7 layer)}] {};
+  \end{scope}
+\end{tikzpicture}}
+\caption{SNCS architecture. Everything in the middle is written in Python.}
+\end{figure}
+
+\subsection{Suggested repository layout}
+\begin{lstlisting}[language={}]
+sncs/
+  app/
+    main.py              # FastAPI app, startup of background tasks
+    config.py            # settings (env vars)
+    hl7_in/
+      mllp_server.py     # asyncio MLLP listener and ACK
+      adt_handlers.py    # A01, A02, A03, A08 -> database
+    iot/
+      mqtt_ingest.py     # subscribes to sncs/rooms/+/call
+    fhir_adapter.py      # all FHIR calls live behind this module
+    core/
+      models.py          # SQLAlchemy models
+      routing.py         # who should be notified
+      escalation.py      # deadlines and escalation chain
+    api/
+      routes.py          # REST endpoints
+      ws.py              # WebSocket broadcasting
+    web/                 # Jinja2 templates, HTMX, static files
+  simulators/
+    adt_sender.py        # sends sample HL7 ADT messages
+    button_sim.py        # pretend call buttons
+  esp32/main.py          # MicroPython firmware (stretch goal)
+  tests/
+  docker-compose.yml     # postgres, mosquitto, hapi-fhir
+  alembic/
+\end{lstlisting}
+
+% ------------------------------------------------------------------
+\section{Core Workflows}
+% ------------------------------------------------------------------
+\begin{warnbox}
+The code listings below are \textbf{illustrative sketches} that show the shape of each module. They have not been run. Check the exact indexing and method names against the library documentation when implementing (week 2 onward).
+\end{warnbox}
+
+\subsection{Workflow 1: who is in the room? (HL7 v2)}
+When a patient is admitted, the EHR sends an ADT message. SNCS listens, parses it and updates the room roster.
+
+\begin{lstlisting}[language={},caption={A sample HL7 v2 ADT\textasciicircum A01 message (admit)}]
+MSH|^~\&|EHR|HOSP|SNCS|HOSP|20261109093000||ADT^A01|MSG001|P|2.5
+PID|1||12345^^^HOSP||SMITH^JOHN||19600115|M
+PV1|1|I|WARD1^101^A
+\end{lstlisting}
+\code{PID} says who the patient is. \code{PV1} says where they are: ward 1, room 101, bed A.
+
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily}p{2.2cm}p{3.6cm}Y@{}}
+\toprule
+\rowcolor{primary}\hdr{Message} & \hdr{Meaning} & \hdr{SNCS action} \\
+\midrule
+ADT\textasciicircum A01 & Admit & Create a patient stay and assign it to the room. \\
+ADT\textasciicircum A02 & Transfer & Move the stay to the new room; free the old one. \\
+ADT\textasciicircum A03 & Discharge & End the stay; mark the room empty. \\
+ADT\textasciicircum A08 & Update patient info & Refresh stored demographics (stretch goal). \\
+\bottomrule
+\end{tabularx}
+
+\begin{lstlisting}[language=Python,caption={MLLP listener sketch (\texttt{hl7\_in/mllp\_server.py})}]
+import asyncio
+import hl7
+
+SB, EB, CR = b"\x0b", b"\x1c", b"\x0d"   # MLLP framing bytes
+
+async def handle_client(reader, writer):
+    while True:
+        try:
+            frame = await reader.readuntil(EB + CR)
+        except asyncio.IncompleteReadError:
+            break
+        msg = hl7.parse(frame.strip(SB + EB + CR).decode("utf-8"))
+        event = str(msg.segment("MSH")[9][0][1])        # e.g. "A01"
+        pid, pv1 = msg.segment("PID"), msg.segment("PV1")
+        await apply_adt(event,
+                        patient_id=str(pid[3][0][0]),
+                        name=str(pid[5][0][0]),
+                        room=str(pv1[3][0][1]))          # updates PostgreSQL
+        writer.write(SB + str(msg.create_ack()).encode() + EB + CR)
+        await writer.drain()
+    writer.close()
+
+async def main():
+    server = await asyncio.start_server(handle_client, "0.0.0.0", 2575)
+    async with server:
+        await server.serve_forever()
+\end{lstlisting}
+
+\subsection{Workflow 2: someone pressed the button (MQTT + FHIR)}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \x/\n in {0/Call button,4.2/SNCS core,8.4/FHIR server,12.6/Nurse app} {
+    \node[box,text width=2.4cm,fill=primary!12] (p\x) at (\x,0) {\textbf{\n}};
+    \draw[dashed,color=gray] (\x,-0.55) -- (\x,-9.4);
+  }
+  \draw[arr] (0,-1.2) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{MQTT: pressed (room 101)} (4.2,-1.2);
+  \draw[arr] (4.2,-2.3) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{find encounter, care team} (8.4,-2.3);
+  \draw[darr] (8.4,-3.2) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{assigned nurse: Jane} (4.2,-3.2);
+  \draw[arr] (4.2,-4.1) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{POST Task (requested)} (8.4,-4.1);
+  \draw[arr] (4.2,-5.2) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{push: Room 101 needs help} (12.6,-5.2);
+  \node[draw=accent,fill=accent!10,rounded corners=2pt,font=\scriptsize,align=center]
+    at (8.4,-6.1) {no acknowledgement within 60 s: escalate};
+  \draw[arr] (12.6,-7.0) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{Acknowledge} (4.2,-7.0);
+  \draw[arr] (4.2,-8.0) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{PATCH Task (in-progress)} (8.4,-8.0);
+  \draw[arr] (4.2,-9.0) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{PATCH Task (completed)} (8.4,-9.0);
+\end{tikzpicture}}
+\caption{Message sequence for one call.}
+\end{figure}
+
+\subsubsection{A more reliable way to find the assigned nurse}
+The original idea was to query \code{CareTeam?location=Room101}. Standard FHIR \code{CareTeam} resources are not generally searchable by room. A safer chain is:
+
+\begin{center}
+Room $\rightarrow$ current \code{Encounter} (location) $\rightarrow$ \code{Patient} $\rightarrow$ \code{CareTeam} $\rightarrow$ on-shift \code{Practitioner}
+\end{center}
+
+FHIR support varies between hospitals, so \textbf{all FHIR calls live in one adapter module} (\code{fhir_adapter.py}). If the lookup fails, the adapter falls back to an assignment table cached in PostgreSQL. Hospitals may also refuse custom \code{Task} writes; in that case the adapter can write a \code{Communication} or \code{ServiceRequest} instead, with no change to the rest of the system.
+
+\begin{lstlisting}[language=Python,caption={Routing sketch (\texttt{fhir\_adapter.py})}]
+async def find_assigned_nurse(room_id: str) -> str | None:
+    enc = await fhir.resources("Encounter").search(
+        location=f"Location/{room_id}", status="in-progress").first()
+    if enc is not None:
+        team = await fhir.resources("CareTeam").search(
+            patient=enc["subject"]["reference"], status="active").first()
+        for p in (team or {}).get("participant", []):
+            ref = p["member"]["reference"]
+            if ref.startswith("Practitioner/") and await on_shift(ref):
+                return ref
+    return await local_assignment(room_id)      # fallback: cached in PostgreSQL
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={MQTT ingest sketch (\texttt{iot/mqtt\_ingest.py})}]
+import json
+import aiomqtt
+
+async def run_mqtt_ingest():
+    async with aiomqtt.Client("localhost", 1883) as client:
+        await client.subscribe("sncs/rooms/+/call")
+        async for message in client.messages:
+            room = message.topic.value.split("/")[2]
+            data = json.loads(message.payload)
+            await create_call(room, data.get("priority", "urgent"))
+\end{lstlisting}
+
+\subsection{Workflow 3: the life of a call}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+  \node[circle,fill=ink,inner sep=2pt] (start) at (-1.4,0) {};
+  \node[state] (req) at (0,0) {Requested};
+  \node[state] (ack) at (5.2,0) {Acknowledged};
+  \node[state] (prog) at (10.4,0) {In progress};
+  \node[state,fill=primary!15] (done) at (15.6,0) {Completed};
+  \node[state,fill=accent!15,draw=accent] (esc) at (5.2,-2.8) {Escalated};
+  \draw[arr] (start) -- (req);
+  \draw[arr] (req) -- node[above,font=\scriptsize]{nurse taps} (ack);
+  \draw[arr] (ack) -- node[above,font=\scriptsize]{nurse in room} (prog);
+  \draw[arr] (prog) -- node[above,font=\scriptsize]{marked done} (done);
+  \draw[arr] (req.south) |- node[above,pos=0.8,font=\scriptsize]{no ack: timeout} (esc.west);
+  \draw[arr] (esc.north) -- node[right,font=\scriptsize]{backup nurse accepts} (ack.south);
+\end{tikzpicture}}
+\caption{Call life cycle. Every state change updates the FHIR \texttt{Task}.}
+\end{figure}
+
+On completion, SNCS sends a FHIR \code{PATCH} that sets \code{status = completed} and fills in \code{executionPeriod} with start and end times. Response time then becomes a permanent, queryable record.
+
+\subsection{Priority levels and the escalation chain}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{2.2cm}p{4.6cm}Y@{}}
+\toprule
+\rowcolor{primary}\hdr{Priority} & \hdr{Trigger} & \hdr{Behaviour} \\
+\midrule
+Emergency & Pull cord, code blue & Notify the whole ward immediately. \\
+Urgent & Button press, bed exit & Assigned nurse first; escalate after 60 seconds. \\
+Routine & Water, blanket, comfort & Assigned nurse; escalate after 5 minutes. \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\textbf{Escalation chain:} assigned nurse $\rightarrow$ backup nurse $\rightarrow$ charge nurse $\rightarrow$ whole ward. Each level has a deadline stored in the database (\code{escalate_at}). A background loop checks for overdue calls once per second, so a restart of the server loses no pending escalation.
+
+\begin{lstlisting}[language=Python,caption={Escalation loop sketch (\texttt{core/escalation.py})}]
+async def escalation_loop():
+    while True:
+        for call in await db.fetch_due_calls():   # status='requested' AND escalate_at <= now()
+            await escalate(call)                  # notify next level, set a new deadline
+        await asyncio.sleep(1)
+\end{lstlisting}
+
+% ------------------------------------------------------------------
+\newpage
+\section{Data Model}
+% ------------------------------------------------------------------
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily}p{3.2cm}Y@{}}
+\toprule
+\rowcolor{primary}\hdr{Table} & \hdr{Key fields} \\
+\midrule
+room & id, ward, bed, status (empty or occupied) \\
+device & id, room\_id, type (button or bed-exit), last\_heartbeat \\
+patient\_stay & patient\_id (from HL7 PID), room\_id, admitted\_at, discharged\_at \\
+staff & id, name, role (nurse, charge nurse), fhir\_practitioner\_id \\
+shift & staff\_id, ward, starts\_at, ends\_at \\
+assignment & stay\_id, staff\_id (primary or backup) \\
+call\_event & room\_id, priority, status, created\_at, acknowledged\_at, completed\_at, escalate\_at, escalation\_level, fhir\_task\_id \\
+fhir\_outbox & payload, target, attempts, created\_at (queued FHIR writes for offline mode) \\
+\bottomrule
+\end{tabularx}
+
+% ------------------------------------------------------------------
+\section{Reliability, Security and Privacy}
+% ------------------------------------------------------------------
+A nurse call is a \textbf{safety-critical} function, so failure behaviour matters as much as features.
+
+\begin{description}[leftmargin=0pt,style=nextline]
+  \item[Offline mode.] If the FHIR server is down, SNCS routes from the cached roster and assignment table, and stores FHIR writes in the \code{fhir_outbox} table to retry later.
+  \item[Heartbeats.] Each device publishes a heartbeat. A silent device is shown as faulty on the dashboard before a patient needs it.
+  \item[Duplicate suppression.] Repeated presses from the same room within a few seconds are merged into one call.
+  \item[Privacy by design.] Push notifications say ``Room 101 needs assistance'' and never contain a patient name or diagnosis. Details appear only after the nurse logs in.
+  \item[Access control.] JWT login with roles (nurse, charge nurse, admin) and an audit log of access to patient data.
+  \item[Transport security.] TLS for MQTT and HTTPS; per-device credentials for buttons.
+  \item[Synthetic data.] Only fabricated patients are used. Real-world compliance (HIPAA, India's DPDP Act, device-signalling standards) is out of scope but is respected as a design direction.
+\end{description}
+
+% ------------------------------------------------------------------
+\section{Team Organisation}
+% ------------------------------------------------------------------
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{2.6cm}Y Y@{}}
+\toprule
+\rowcolor{primary}\hdr{} & \hdr{Member A: \memberA{}} & \hdr{Member B: \memberB{}} \\
+\midrule
+Focus & Integration and core logic & Edge devices and user interface \\
+Owns & HL7 listener, database and migrations, FHIR adapter, routing, escalation, offline outbox & MQTT ingest, simulators and ESP32, REST and WebSocket API, dashboard, nurse app, analytics page \\
+Shared & Design reviews, tests, security hardening, documentation, demo & Design reviews, tests, security hardening, documentation, demo \\
+\bottomrule
+\end{tabularx}
+\textit{These roles are a suggestion. Swap them to match each person's strengths, but keep the split clear so work does not collide.}
+
+\medskip
+\textbf{Working agreements}
+\begin{itemize}
+  \item \textbf{Agree the database schema and API contract together} in the first days of week 2, then change them only through short pull requests.
+  \item One Git repository; short-lived branches; every change is reviewed by the other person.
+  \item \textbf{Integrate every week.} A short Friday demo of the current state to each other (and to the mentor at milestones) prevents late surprises.
+  \item Pair on the two riskiest modules, the FHIR adapter and the escalation engine, so neither person is a single point of failure.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{12-Week Implementation Plan}
+% ------------------------------------------------------------------
+\subsection{Timeline overview}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{ganttchart}[
+  hgrid, vgrid,
+  x unit=0.62cm, y unit title=0.5cm, y unit chart=0.55cm,
+  title label font=\footnotesize\bfseries,
+  bar label font=\footnotesize,
+  milestone label font=\footnotesize\bfseries,
+  bar/.append style={fill=primary,draw=primary},
+  milestone/.append style={fill=accent,draw=accent}
+]{1}{12}
+  \gantttitle{Week}{12}\\
+  \gantttitlelist{1,...,12}{1}\\
+  \ganttbar[bar/.append style={fill=gray,draw=gray}]{Setup, Docker, design}{1}{1}\\
+  \ganttbar{HL7 listener + ADT}{2}{3}\\
+  \ganttbar{FHIR adapter + routing}{4}{5}\\
+  \ganttbar{Ack flow + Task update}{6}{6}\\
+  \ganttbar{Escalation engine}{7}{7}\\
+  \ganttbar{Offline mode + outbox}{8}{8}\\
+  \ganttbar{Analytics queries}{9}{9}\\
+  \ganttbar[bar/.append style={fill=accent!70!black,draw=accent!70!black}]{MQTT + simulators}{1}{3}\\
+  \ganttbar[bar/.append style={fill=accent!70!black,draw=accent!70!black}]{API + dashboard v1}{3}{4}\\
+  \ganttbar[bar/.append style={fill=accent!70!black,draw=accent!70!black}]{Nurse web app + login}{5}{6}\\
+  \ganttbar[bar/.append style={fill=accent!70!black,draw=accent!70!black}]{Escalation UI + heartbeats}{7}{8}\\
+  \ganttbar[bar/.append style={fill=accent!70!black,draw=accent!70!black}]{Analytics page}{9}{9}\\
+  \ganttbar[bar/.append style={fill=gray,draw=gray}]{Security + ESP32}{10}{10}\\
+  \ganttbar[bar/.append style={fill=gray,draw=gray}]{Testing + load test}{11}{11}\\
+  \ganttbar[bar/.append style={fill=gray,draw=gray}]{Docs + final demo}{12}{12}\\
+  \ganttmilestone{M1 Live roster + calls}{3}\\
+  \ganttmilestone{M2 End-to-end path}{6}\\
+  \ganttmilestone{M3 Feature freeze}{10}\\
+  \ganttmilestone{M4 Final demo}{12}
+\end{ganttchart}}
+\caption{Teal bars: Member A. Dark orange bars: Member B. Grey bars: both members.}
+\end{figure}
+
+\subsection{Week-by-week plan}
+\small
+\begin{longtable}{@{}>{\bfseries}p{0.9cm}p{4.4cm}p{4.4cm}p{4.6cm}@{}}
+\toprule
+\rowcolor{primary}\hdr{Wk} & \hdr{Member A (integration)} & \hdr{Member B (edge and UI)} & \hdr{Outcome} \\
+\midrule
+\endhead
+1 & Repo, Docker Compose (Postgres, HAPI FHIR), write sample ADT messages, study HL7 and FHIR basics & Mosquitto, MQTT topic design, button simulator skeleton, FastAPI skeleton & \code{docker compose up} starts the whole stack \\
+\midrule
+2 & Asyncio MLLP listener; parse A01 and A03; send ACK & MQTT subscriber; call-event ingest. \textbf{Both:} finalise schema, API contract & Admit message creates a stay; button press creates a call \\
+\midrule
+3 & A02 transfers; roster and stay persistence; idempotent handling & REST API (rooms, calls); WebSocket broadcast; dashboard v1 (room grid) & \textbf{M1:} admit a patient and see them in the dashboard; press a button and see the call appear live \\
+\midrule
+4 & FHIR adapter: seed HAPI with Patient, Practitioner, Encounter, CareTeam; lookup chain with local fallback & Staff, shift and assignment tables and API; priority levels; coloured call list & Assigned nurse found from FHIR \\
+\midrule
+5 & Routing engine; create FHIR \code{Task} on each call & Nurse web app v1: WebSocket alert, sound, Acknowledge button & Alert reaches the right nurse and a Task exists \\
+\midrule
+6 & Acknowledge flow; Task \code{PATCH} with \code{executionPeriod}; call state machine & Login with JWT and roles; nurse app polish & \textbf{M2 (mentor review):} admit, press, route, acknowledge, Task completed \\
+\midrule
+7 & Escalation engine: stored deadlines, background loop, chain & Escalation indicators on dashboard; duplicate-press suppression & Ignored call climbs the chain \\
+\midrule
+8 & Offline cache and \code{fhir_outbox} retry & Device heartbeats; faulty-device view & System survives a FHIR outage \\
+\midrule
+9 & Analytics queries (median and 95th percentile response, per ward) & Analytics page with Plotly charts and room heatmap. \textit{Stretch:} Telegram bot & Response-time charts from real call data \\
+\midrule
+10 & TLS for MQTT and HTTPS; minimal-data notifications & ESP32 MicroPython buttons (stretch); finish UI & \textbf{M3: feature freeze.} No new features after this week \\
+\midrule
+11 & \multicolumn{2}{p{8.8cm}}{\textbf{Both:} pytest unit and integration tests; Locust load test (for example 50 simulated rooms); failure drills (kill FHIR, kill broker); bug fixing} & Test report with measured numbers \\
+\midrule
+12 & \multicolumn{2}{p{8.8cm}}{\textbf{Both:} final report, README and setup guide, demo rehearsal, buffer for slipped work} & \textbf{M4:} final demo \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\begin{callout}
+\textbf{Built-in slack.} Week 12 is deliberately light, and week 10 is a feature freeze. If a week slips, cut from the ``could have'' list first (ESP32, Telegram, A08, Redis), then from ``should have'' (analytics polish). The ``must have'' path must always be demonstrable by the end of week 6 (M2).
+\end{callout}
+
+% ------------------------------------------------------------------
+\section{Testing and Evaluation}
+% ------------------------------------------------------------------
+\textbf{Testing approach.} Unit tests for the HL7 parser and the escalation logic; integration tests that run the whole flow against Docker Compose; a Locust load test; and ``failure drills'' that stop the FHIR server or broker mid-call and check that alerts still arrive.
+
+\textbf{Success targets.} These are proposed goals, measured on the simulated test bed in week 11. They are not claims about a real hospital.
+
+\begin{tabularx}{\textwidth}{@{}Y p{4.4cm}@{}}
+\toprule
+\rowcolor{primary}\hdr{Metric} & \hdr{Target} \\
+\midrule
+Button press to nurse notified (local network) & $<$ 2 seconds \\
+Calls routed to the correct assigned nurse & $>$ 95\% of test calls \\
+Ignored calls escalated within their deadline & 100\% in drills \\
+Calls with no recorded outcome & 0 \\
+Alerts still delivered during a FHIR outage & Yes (via cache) \\
+Simulated load handled without lost calls & 50 rooms, several calls per second \\
+\bottomrule
+\end{tabularx}
+
+% ------------------------------------------------------------------
+\section{Risks and Mitigations}
+% ------------------------------------------------------------------
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}Y Y@{}}
+\toprule
+\rowcolor{primary}\hdr{Risk} & \hdr{Impact} & \hdr{Mitigation} \\
+\midrule
+HL7 and FHIR learning curve & Slow start in weeks 1--4 & Use ready-made libraries and HAPI FHIR; allow week 1 for study; keep sample messages in the repo. \\
+Hardware delays or Wi-Fi trouble & No physical demo & Pure-Python simulator is the default; ESP32 is a stretch goal. \\
+Scope creep & Unfinished core & MoSCoW list; feature freeze at week 10. \\
+Late integration bugs & Demo fails & Weekly integration; milestones M1 and M2 well before the end. \\
+FHIR server lacks needed features & Routing blocked & All FHIR calls behind one adapter, with a database fallback. \\
+Wrong patient mapped to a room & Misrouted context & Careful A02 handling; reconciliation check against the roster. \\
+Exams or illness of one member & Lost capacity & Pair on risky modules; written docs; protected buffer in week 12. \\
+Privacy leak via notifications & Compliance concern & Minimal-data push payloads; synthetic data only. \\
+\bottomrule
+\end{tabularx}
+
+% ------------------------------------------------------------------
+\section{Demo Plan (about 3 minutes)}
+% ------------------------------------------------------------------
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}Y@{}}
+\toprule
+\rowcolor{primary}\hdr{Real component} & \hdr{Demo substitute} \\
+\midrule
+Hospital EHR & Python script sending ADT messages to the MLLP listener \\
+FHIR server & HAPI FHIR in Docker with seeded synthetic data \\
+Call buttons & Button simulator page, plus an ESP32 if finished \\
+Nurse phone & Nurse web app on a real phone browser \\
+\bottomrule
+\end{tabularx}
+
+\begin{enumerate}
+  \item Send an admit message; the dashboard shows ``John Smith'' in room 101.
+  \item Press the button; Nurse Jane's phone alerts with ``Room 101 needs assistance''.
+  \item Ignore it for 60 seconds; the alert escalates to the backup nurse and the dashboard turns orange.
+  \item Acknowledge; the FHIR \code{Task} is updated with timestamps (show it in HAPI).
+  \item Stop the FHIR server and press again; the alert still arrives, and the write is queued.
+  \item Open analytics and show the response-time chart.
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\section{Future Work}
+% ------------------------------------------------------------------
+\begin{itemize}
+  \item Native mobile app using the existing REST and WebSocket API.
+  \item BLE badges for automatic arrival detection and auto-acknowledge.
+  \item Quiet-hours rules and smarter batching of routine calls.
+  \item Replace the prototype listener with a production interface engine (such as Mirth Connect) if integrating with a real hospital.
+  \item Security review and compliance work needed before any clinical use.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Conclusion}
+% ------------------------------------------------------------------
+SNCS turns a button that only makes noise into a context-aware, auditable alert pipeline, using the standards hospitals already speak: HL7 v2 in, FHIR out. Re-scoping the design to a compact Python stack, a clear ``must have'' list and a 12-week plan with early milestones makes it realistic for a two-person team. Its biggest value is \textbf{who gets told, how fast, and with what context}. Its biggest engineering challenges are \textbf{reliability} and \textbf{integration variability}, which is why failsafes and the FHIR adapter appear early in the plan.
+
+\subsection*{Useful references}
+\begin{itemize}
+  \item HL7 FHIR specification: \url{https://hl7.org/fhir/}
+  \item HAPI FHIR: \url{https://hapifhir.io/}
+  \item FastAPI documentation: \url{https://fastapi.tiangolo.com/}
+  \item Eclipse Mosquitto: \url{https://mosquitto.org/}
+  \item MicroPython documentation: \url{https://docs.micropython.org/}
+\end{itemize}
+
+\end{document}

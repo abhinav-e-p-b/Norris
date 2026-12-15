@@ -1,0 +1,150 @@
+{
+  "synthetic_only": true,
+  "hl7_version": "2.5",
+  "samples": [
+    {
+      "file": "valid/adt_a01_admit.hl7",
+      "category": "valid",
+      "message_type": "ADT^A01",
+      "control_id": "MSG001",
+      "expected_ack": "AA",
+      "expected_err": null,
+      "description": "Admit synthetic patient SMITH^JOHN (MRN10001) to WARD1^101^A"
+    },
+    {
+      "file": "valid/adt_a02_transfer.hl7",
+      "category": "valid",
+      "message_type": "ADT^A02",
+      "control_id": "MSG002",
+      "expected_ack": "AA",
+      "expected_err": null,
+      "description": "Transfer SMITH^JOHN from WARD1^101^A to WARD1^104^B"
+    },
+    {
+      "file": "valid/adt_a03_discharge.hl7",
+      "category": "valid",
+      "message_type": "ADT^A03",
+      "control_id": "MSG003",
+      "expected_ack": "AA",
+      "expected_err": null,
+      "description": "Discharge SMITH^JOHN from WARD1^104^B"
+    },
+    {
+      "file": "valid/adt_a08_update.hl7",
+      "category": "valid",
+      "message_type": "ADT^A08",
+      "control_id": "MSG004",
+      "expected_ack": "AA",
+      "expected_err": null,
+      "description": "Update demographics and allergy precautions for DOE^ALICE (MRN10002)"
+    },
+    {
+      "file": "valid/oru_r01_call_alert.hl7",
+      "category": "valid",
+      "message_type": "ORU^R01",
+      "control_id": "CALL0001",
+      "expected_ack": "AA",
+      "expected_err": null,
+      "description": "Outbound urgent bedside nurse call observation report for WARD1^101^A"
+    },
+    {
+      "file": "valid/ack_aa.hl7",
+      "category": "valid",
+      "message_type": "ACK^A01",
+      "control_id": "ACK001",
+      "expected_ack": "AA",
+      "expected_err": null,
+      "description": "Reference positive acknowledgement (AA) for MSG001"
+    },
+    {
+      "file": "valid/ack_ae.hl7",
+      "category": "valid",
+      "message_type": "ACK^A01",
+      "control_id": "ACK002",
+      "expected_ack": "AE",
+      "expected_err": "101",
+      "description": "Reference application error acknowledgement (AE) with ERR-3 101"
+    },
+    {
+      "file": "valid/ack_ar.hl7",
+      "category": "valid",
+      "message_type": "ACK^A99",
+      "control_id": "ACK003",
+      "expected_ack": "AR",
+      "expected_err": "201",
+      "description": "Reference application reject acknowledgement (AR) with ERR-3 201"
+    },
+    {
+      "file": "invalid/adt_a01_missing_pv1.hl7",
+      "category": "invalid",
+      "message_type": "ADT^A01",
+      "control_id": "ERRMSG001",
+      "expected_ack": "AE",
+      "expected_err": "101",
+      "description": "ADT^A01 missing required PV1 location segment"
+    },
+    {
+      "file": "invalid/adt_missing_pid.hl7",
+      "category": "invalid",
+      "message_type": "ADT^A01",
+      "control_id": "ERRMSG002",
+      "expected_ack": "AE",
+      "expected_err": "101",
+      "description": "ADT^A01 missing required PID patient identity segment"
+    },
+    {
+      "file": "invalid/adt_a99_unsupported_event.hl7",
+      "category": "invalid",
+      "message_type": "ADT^A99",
+      "control_id": "ERRMSG003",
+      "expected_ack": "AR",
+      "expected_err": "201",
+      "description": "Unsupported ADT trigger event A99"
+    },
+    {
+      "file": "invalid/orm_o01_unsupported_type.hl7",
+      "category": "invalid",
+      "message_type": "ORM^O01",
+      "control_id": "ERRMSG004",
+      "expected_ack": "AR",
+      "expected_err": "200",
+      "description": "Unsupported HL7 message type ORM^O01"
+    },
+    {
+      "file": "invalid/adt_a01_unsupported_version.hl7",
+      "category": "invalid",
+      "message_type": "ADT^A01",
+      "control_id": "ERRMSG005",
+      "expected_ack": "AR",
+      "expected_err": "203",
+      "description": "Unsupported HL7 version 2.3 (gateway expects 2.5)"
+    },
+    {
+      "file": "invalid/adt_a01_unsupported_proc_id.hl7",
+      "category": "invalid",
+      "message_type": "ADT^A01",
+      "control_id": "ERRMSG006",
+      "expected_ack": "AR",
+      "expected_err": "202",
+      "description": "Unsupported processing ID X in MSH-11"
+    },
+    {
+      "file": "invalid/malformed_unparseable.hl7",
+      "category": "invalid",
+      "message_type": "UNKNOWN",
+      "control_id": "UNKNOWN",
+      "expected_ack": "AR",
+      "expected_err": "100",
+      "description": "Corrupted non-HL7 payload without valid MSH header"
+    },
+    {
+      "file": "invalid/adt_a01_duplicate_pair.hl7",
+      "category": "invalid",
+      "message_type": "ADT^A01",
+      "control_id": "MSG001",
+      "expected_ack": "AA",
+      "expected_err": null,
+      "description": "Replayed MSH-10=MSG001 for idempotency / duplicate protection testing"
+    }
+  ]
+}

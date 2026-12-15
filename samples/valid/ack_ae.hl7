@@ -1,0 +1,3 @@
+MSH|^~\&|SNCS|HOSP|EHR|HOSP|20261109093001||ACK^A01|ACK002|P|2.5
+MSA|AE|ERRMSG001|Missing required PV1 segment
+ERR|||101^Required field missing^HL70357|E

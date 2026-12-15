@@ -1,0 +1,799 @@
+\documentclass[10pt,a4paper]{article}
+
+% ------------------------------------------------------------------
+%  Packages
+% ------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[top=1.9cm,bottom=1.8cm,left=1.8cm,right=1.8cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{array,tabularx,longtable,booktabs}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage{pgfgantt}
+\usepackage{graphicx}
+\usepackage{multicol}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+% ------------------------------------------------------------------
+%  Team details (edit these)
+% ------------------------------------------------------------------
+\newcommand{\memberA}{Abhinave}
+\newcommand{\memberB}{[Teammate name]}
+\newcommand{\mentor}{[Mentor name]}
+
+% ------------------------------------------------------------------
+%  Colours and helpers
+% ------------------------------------------------------------------
+\definecolor{primary}{HTML}{000000}
+\definecolor{accent}{HTML}{595959}
+\definecolor{lightbg}{HTML}{FFFFFF}
+\definecolor{codebg}{HTML}{FFFFFF}
+\definecolor{ink}{HTML}{000000}
+\definecolor{rulegrey}{HTML}{BFBFBF}
+\arrayrulecolor{rulegrey}
+\setlength{\arrayrulewidth}{0.6pt}
+
+\newcommand{\hdr}[1]{\textbf{#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt}
+\setlist{itemsep=0pt,topsep=2pt,parsep=0pt}
+
+\titleformat{\section}{\sffamily\Large\bfseries}{\thesection}{0.6em}{\underline}
+\titleformat{\subsection}{\sffamily\large\bfseries}{\thesubsection}{0.6em}{\underline}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries}{}{0em}{\underline}
+\titlespacing*{\section}{0pt}{0.9em}{0.4em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{primary}HL7 Communication Module for SNCS}
+\fancyhead[R]{\sffamily\small\color{black}Project Proposal}
+\fancyfoot[C]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegrey}\leaders\hrule height \headrulewidth\hfill}}
+
+\newtcolorbox{callout}[1][]{enhanced,breakable,colback=white,colframe=black,
+  boxrule=0pt,leftrule=3pt,arc=0pt,left=8pt,right=8pt,top=5pt,bottom=5pt,#1}
+\newtcolorbox{warnbox}[1][]{enhanced,breakable,colback=white,colframe=rulegrey,
+  boxrule=0.8pt,arc=0pt,left=8pt,right=8pt,top=5pt,bottom=5pt,#1}
+
+\lstdefinestyle{sncs}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{white},
+  frame=single, rulecolor=\color{rulegrey},
+  breaklines=true, columns=fullflexible, keepspaces=true,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=\relax,
+  showstringspaces=false, xleftmargin=4pt, xrightmargin=4pt,
+  aboveskip=3pt, belowskip=3pt
+}
+\lstset{style=sncs}
+
+\tikzset{
+  box/.style={rounded corners=3pt,draw=primary,fill=white,thick,minimum height=1.1cm,
+    align=center,font=\footnotesize,text width=2.9cm},
+  ext/.style={rounded corners=3pt,draw=ink,fill=gray!12,thick,minimum height=1.1cm,
+    align=center,font=\footnotesize,text width=2.5cm},
+  store/.style={cylinder,shape border rotate=90,aspect=0.25,draw=primary,fill=lightbg,thick,
+    minimum height=1.2cm,minimum width=2.2cm,align=center,font=\footnotesize},
+  arr/.style={-{Stealth[length=2.4mm]},thick,color=ink!75},
+  darr/.style={-{Stealth[length=2.4mm]},thick,dashed,color=ink!75},
+  barr/.style={{Stealth[length=2.4mm]}-{Stealth[length=2.4mm]},thick,color=ink!75},
+  cluster/.style={rounded corners=6pt,draw=#1,dashed,thick,inner sep=9pt},
+  state/.style={rounded corners=8pt,draw=primary,fill=lightbg,thick,minimum height=1cm,
+    minimum width=2.4cm,align=center,font=\small},
+}
+
+\begin{document}
+\pagecolor[HTML]{FFFFFF}\color[HTML]{000000}
+
+% ------------------------------------------------------------------
+%  Title page
+% ------------------------------------------------------------------
+{\sffamily\large\bfseries PROJECT PROPOSAL\par}
+\vspace{0.25cm}
+{\sffamily\fontsize{24}{28}\selectfont\bfseries\underline{HL7 Communication Module}\par}
+\vspace{0.2cm}
+{\sffamily\large\bfseries\underline{for the Smart Nurse Call System (SNCS)}\par}
+\vspace{0.2cm}
+{\sffamily HL7 v2 over MLLP and HL7 FHIR, implemented in Python\par}
+\vspace{0.35cm}
+
+{\sffamily\small
+\begin{tabular}{@{}p{3cm}p{13cm}@{}}
+  \textbf{Team} & \memberA{} and \memberB{} \qquad \textbf{Mentor:} \mentor{} \\
+  \textbf{Duration} & 12 weeks, two-person team \\
+  \textbf{Scope} & The HL7 communication module only \\
+  \textbf{Implementation} & Python 3.12 (asyncio, hl7, hl7apy, fhirpy, SQLAlchemy) \\
+  \textbf{Date} & November 2026 \\
+\end{tabular}}
+
+\vspace{0.25cm}
+\begin{warnbox}
+\small\textbf{Synthetic data only.} This is an academic prototype. It must never be connected to a real hospital system or to real patient data. All patients, staff and messages in development and demos are fabricated test data.
+\end{warnbox}
+\vspace{0.2cm}
+
+\setcounter{tocdepth}{1}
+\begingroup\footnotesize\begin{multicols}{2}\tableofcontents\end{multicols}\endgroup
+
+% ------------------------------------------------------------------
+\section{Executive Summary}
+% ------------------------------------------------------------------
+A Smart Nurse Call System needs to know \emph{who} is in each room and needs to tell the hospital's record system \emph{what happened}. Both jobs are done with healthcare messaging standards from HL7. Our team owns exactly that part: the \textbf{HL7 communication module}.
+
+The module does three things:
+\begin{enumerate}
+  \item \textbf{Receives} HL7 v2 messages (admit, transfer, discharge) over a TCP connection, checks them, stores the result and \textbf{replies with a correct acknowledgement}.
+  \item \textbf{Sends} HL7 v2 messages (a call event as an observation report) to a downstream receiver, with \textbf{retry} when the receiver is slow or down.
+  \item \textbf{Translates} between HL7 v2 and HL7 FHIR, so patient, encounter and call-event data also reach a FHIR server.
+\end{enumerate}
+
+\begin{callout}
+\textbf{Focus of this proposal.} Everything about nurse phone apps, web dashboards, analytics pages, push notifications and device hardware is removed. The module is a Python service with a command-line toolbox. Other parts of the nurse call system, and the hospital's EHR, are represented by \textbf{simulators} so the module can be built and tested on its own.
+\end{callout}
+
+\textbf{Deliverables at the end of week 12}
+\begin{itemize}
+  \item A tested Python HL7 service: MLLP server, parser, validator, acknowledgement builder, ADT handlers, outbound sender with outbox and retry.
+  \item A v2-to-FHIR mapper and FHIR client (Patient, Encounter, Location, Task).
+  \item Simulators for the EHR and the downstream receiver, plus a command-line tool to replay and inspect messages.
+  \item A conformance and robustness test suite with measured results, a final report and a live demo.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Scope and Boundaries}
+% ------------------------------------------------------------------
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.1cm}|Y|}
+\hline
+\hdr{Category} & \hdr{Items} \\ \hline
+In scope & MLLP server and client; HL7 v2.5 parsing and validation; ADT messages A01, A02, A03, A08; ACK and NACK generation with error codes; duplicate detection; message log; outbound call-event message (ORU); outbox, retry and dead-letter handling; v2-to-FHIR mapping; FHIR client with idempotent writes; TLS on the MLLP link; CLI tools; automated tests. \\ \hline
+Simulated (we build simple stand-ins) & The hospital EHR sending ADT messages; a downstream HL7 receiver; the source of call events (a Python function or CLI command); the FHIR server (HAPI FHIR in Docker). \\ \hline
+Out of scope (removed) & Nurse mobile app; web dashboard; analytics page; push notifications; Telegram bot; user login for web users; device hardware and firmware; MQTT broker. \\ \hline
+\end{tabularx}
+
+\subsection{Interfaces to the rest of the system}
+\begin{itemize}
+  \item \textbf{Input from other modules:} a \emph{call event} (room, priority, time) handed to the module through a plain Python function or CLI command. A different team member or module can later connect this to buttons or apps without changing the HL7 code.
+  \item \textbf{Output to other modules:} the current \emph{room roster} (which patient is in which room), available through a Python function and CLI query.
+\end{itemize}
+
+\subsection{Decisions to confirm with the mentor}
+\begin{warnbox}
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{HL7 v2 version.} We assume \textbf{2.5}, and will be tolerant of nearby versions.
+  \item \textbf{Which FHIR parts are required.} We assume FHIR R4 as part of ``HL7 standards'', after the v2 pipeline works (weeks 7--8). If only HL7 v2 is required, those weeks become extra hardening and testing.
+  \item \textbf{Outbound message type.} We propose \code{ORU^R01} for a call event. Some hospitals use an alert-specific message (\code{ORU^R40}, from the IHE alert-communication profile). We will check the exact type against the standard.
+  \item \textbf{Where nurse assignment comes from.} Core ADT messages do not carry a nurse assignment. We propose a FHIR \code{CareTeam} lookup with a local assignment table as fallback.
+\end{enumerate}
+\end{warnbox}
+
+% ------------------------------------------------------------------
+\section{HL7 Primer}
+% ------------------------------------------------------------------
+\subsection{Key terms}
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{2.6cm}|Y|p{4.2cm}|}
+\hline
+\hdr{Term} & \hdr{Meaning} & \hdr{Analogy} \\ \hline
+HL7 v2 & Pipe-delimited messaging standard, still used by most hospitals. & Telegrams \\ \hline
+FHIR & Modern REST and JSON healthcare API standard. & A normal web API \\ \hline
+EHR & Electronic Health Record, the hospital's main patient database. & The hospital's memory \\ \hline
+ADT & Admit, Discharge, Transfer messages. & ``Patient moved to bed 5'' notices \\ \hline
+MLLP & Framing that wraps an HL7 v2 message on a TCP connection. & The envelope \\ \hline
+ACK & Reply stating whether a message was accepted. & A delivery receipt \\ \hline
+Segment & One line of a message, such as \code{PID}. & A form section \\ \hline
+Field and component & Pieces inside a segment, split by \code{|} and \code{^}. & Boxes on a form \\ \hline
+\end{tabularx}
+
+\subsection{Anatomy of a message}
+\begin{lstlisting}[language={},caption={An HL7 v2 admit message (ADT\textasciicircum A01)}]
+MSH|^~\&|EHR|HOSP|SNCS|HOSP|20261109093000||ADT^A01|MSG001|P|2.5
+PID|1||12345^^^HOSP||SMITH^JOHN||19600115|M
+PV1|1|I|WARD1^101^A
+\end{lstlisting}
+
+\begin{tabularx}{\textwidth}{|>{\ttfamily}p{2.2cm}|p{4.6cm}|Y|}
+\hline
+\hdr{Field} & \hdr{Meaning} & \hdr{Example above} \\ \hline
+MSH-3, MSH-4 & Sending application and facility & EHR, HOSP \\ \hline
+MSH-7 & Message date and time & 20261109093000 \\ \hline
+MSH-9 & Message type and trigger event & ADT\textasciicircum A01 \\ \hline
+MSH-10 & Message control ID (unique per message) & MSG001 \\ \hline
+MSH-11 & Processing ID (P production, T test) & P \\ \hline
+MSH-12 & HL7 version & 2.5 \\ \hline
+PID-3 & Patient identifier list & 12345 at assigning authority HOSP \\ \hline
+PID-5 & Patient name (family\textasciicircum given) & SMITH\textasciicircum JOHN \\ \hline
+PID-7, PID-8 & Birth date, sex & 19600115, M \\ \hline
+PV1-2 & Patient class (I inpatient, O outpatient, E emergency) & I \\ \hline
+PV1-3 & Assigned location (ward\textasciicircum room\textasciicircum bed) & WARD1\textasciicircum 101\textasciicircum A \\ \hline
+\end{tabularx}
+
+\subsection{MLLP framing and acknowledgements}
+Each message travels inside three framing bytes: a start byte (\code{0x0B}) before the message, then an end byte (\code{0x1C}) and a carriage return (\code{0x0D}) after it. Segments inside the message are separated by a carriage return. The receiver replies with an \textbf{ACK} message using the same framing.
+
+\begin{lstlisting}[language={},caption={A positive acknowledgement (accepted)}]
+MSH|^~\&|SNCS|HOSP|EHR|HOSP|20261109093001||ACK^A01|ACK001|P|2.5
+MSA|AA|MSG001
+\end{lstlisting}
+
+\begin{lstlisting}[language={},caption={A negative acknowledgement with an error segment}]
+MSH|^~\&|SNCS|HOSP|EHR|HOSP|20261109093001||ACK^A01|ACK002|P|2.5
+MSA|AE|MSG002|Missing PV1 location
+ERR|||101^Required field missing^HL70357|E
+\end{lstlisting}
+
+\begin{tabularx}{\textwidth}{|>{\ttfamily}p{1.6cm}|p{3.6cm}|Y|}
+\hline
+\hdr{Code} & \hdr{Name} & \hdr{Meaning for the sender} \\ \hline
+AA & Application accept & Message processed. Do not resend. \\ \hline
+AE & Application error & Message understood but not processed. Fix the data or retry later. \\ \hline
+AR & Application reject & Message cannot be processed at all (wrong type, version or structure). Do not retry unchanged. \\ \hline
+\end{tabularx}
+
+\medskip
+Error codes in the \code{ERR} segment come from HL7 table 0357. We use: \code{100} segment sequence error, \code{101} required field missing, \code{102} data type error, \code{103} table value not found, \code{200} and \code{201} unsupported message type and event, \code{202} and \code{203} unsupported processing ID and version, \code{207} application internal error.
+
+% ------------------------------------------------------------------
+\section{Technology Stack}
+% ------------------------------------------------------------------
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.2cm}|p{4.4cm}|Y|}
+\hline
+\hdr{Layer} & \hdr{Tool} & \hdr{Why} \\ \hline
+Language & Python 3.12 & Mentor requirement. \\ \hline
+Networking & \code{asyncio} streams (server and client) & MLLP framing is a few lines; many connections at once. \\ \hline
+HL7 v2 parsing & \code{hl7} (python-hl7) & Light, simple access to segments and fields. \\ \hline
+HL7 v2 validation & \code{hl7apy} & Can validate messages against the standard's structure. Use it where strict checking is needed. \\ \hline
+FHIR client & \code{fhirpy}, \code{fhir.resources}, \code{httpx} & Async REST client and validated resource models. \\ \hline
+FHIR server (dev) & HAPI FHIR in Docker & Free, standard-compliant, local synthetic data. \\ \hline
+Database & PostgreSQL, SQLAlchemy 2.0, Alembic & Message log, roster, outbox. SQLite for fast tests. \\ \hline
+CLI & \code{typer} & Replay messages, inspect the log, send test calls. \\ \hline
+Security & Python \code{ssl} with asyncio & TLS on the MLLP connection. \\ \hline
+Testing & pytest, pytest-asyncio, hypothesis & Unit, integration and fuzz-style tests. \\ \hline
+Load testing & Small asyncio load generator & Sends many messages and measures replies. \\ \hline
+DevOps & Docker Compose, ruff, GitHub & One command starts Postgres and HAPI FHIR. \\ \hline
+\end{tabularx}
+
+% ------------------------------------------------------------------
+\section{Module Architecture}
+% ------------------------------------------------------------------
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+  % external
+  \node[ext] (ehr) at (0,4.8) {EHR\\(simulator)};
+  \node[ext] (rx) at (0,0.6) {Downstream receiver\\(simulator)};
+  \node[ext] (fhirsrv) at (18.4,2.7) {FHIR server\\(HAPI FHIR)};
+  % inbound row
+  \node[box] (mllps) at (5.2,4.8) {MLLP server};
+  \node[box] (val) at (9.2,4.8) {Parser and validator};
+  \node[box] (hand) at (13.2,4.8) {ADT handlers};
+  \node[store,text width=2.4cm] (db) at (18.4,4.8) {PostgreSQL\\(log, roster, outbox)};
+  % middle row
+  \node[box] (ack) at (9.2,2.7) {ACK / NACK builder};
+  \node[box] (fmap) at (13.2,2.7) {v2-to-FHIR mapper and FHIR client};
+  % outbound row
+  \node[box] (cli) at (5.2,0.6) {MLLP client with outbox and retry};
+  \node[box] (oru) at (9.2,0.6) {ORU message builder};
+  \node[box] (callin) at (13.2,0.6) {Call-event interface (Python or CLI)};
+
+  \draw[arr] (ehr) -- node[above,font=\scriptsize]{ADT} (mllps);
+  \draw[arr] (mllps) -- (val);
+  \draw[arr] (val) -- (hand);
+  \draw[arr] (hand) -- (db);
+  \draw[arr] (val) -- (ack);
+  \draw[arr] (ack.west) -| node[left,pos=0.2,font=\scriptsize]{ACK} (mllps.south);
+  \draw[arr] (hand) -- (fmap);
+  \draw[barr] (fmap) -- node[above,font=\scriptsize]{FHIR REST} (fhirsrv);
+  \draw[arr] (callin) -- (oru);
+  \draw[arr] (oru) -- (cli);
+  \draw[barr] (cli) -- node[above,font=\scriptsize]{ORU / ACK} (rx);
+  \draw[arr] (callin) -- node[right,font=\scriptsize]{Task} (fmap);
+
+  \begin{scope}[on background layer]
+    \node[cluster=primary,fit=(mllps)(val)(hand)(ack)(fmap)(cli)(oru)(callin),
+      label={[font=\footnotesize\bfseries,text=primary]above:HL7 communication module (Python)}] {};
+  \end{scope}
+\end{tikzpicture}}
+\caption{Inside the module. Grey boxes are simulators or third-party servers.}
+\end{figure}
+
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.6cm}|Y|}
+\hline
+\hdr{Component} & \hdr{Responsibility} \\ \hline
+MLLP server & Listens on a TCP port, reads framed messages, handles several messages and connections, writes framed replies. \\ \hline
+Parser and validator & Parses the message, checks version, processing ID, message type and required segments and fields, and raises a typed error with an HL7 error code. \\ \hline
+ACK / NACK builder & Builds the reply (AA, AE or AR) with the original control ID and an \code{ERR} segment when needed. \\ \hline
+ADT handlers & Apply A01, A02, A03 and A08 to the room roster and patient stays. Skip messages already seen. \\ \hline
+Message log & Stores every inbound and outbound message with its result, for audit and replay. \\ \hline
+Call-event interface & Accepts a call event from another module (function or CLI) and starts outbound processing. \\ \hline
+ORU builder & Builds the outbound HL7 v2 message for a call event, filling patient and location from the roster. \\ \hline
+MLLP client, outbox, retry & Sends messages, reads the ACK, retries with backoff, and moves hopeless messages to a dead-letter table. \\ \hline
+v2-to-FHIR mapper and client & Converts messages to FHIR resources and writes them idempotently to the FHIR server. \\ \hline
+\end{tabularx}
+
+\subsection{Suggested repository layout}
+\begin{lstlisting}[language={}]
+hl7_module/
+  app/
+    config.py                      # ports, hosts, version, TLS settings
+    mllp/      server.py  client.py  framing.py
+    v2/        parser.py  validator.py  ack.py  oru.py  errors.py
+    handlers/  adt.py              # A01, A02, A03, A08
+    outbox/    worker.py           # retry loop, backoff, dead-letter
+    fhir/      mapper.py  client.py   # v2 -> FHIR, idempotent writes
+    db/                            # SQLAlchemy models, Alembic migrations
+    cli.py                         # typer commands
+  simulators/  ehr_sender.py  receiver.py
+  samples/                         # valid and invalid HL7 messages
+  tests/  docker-compose.yml       # postgres, hapi-fhir
+\end{lstlisting}
+
+% ------------------------------------------------------------------
+\section{Message Catalogue}
+% ------------------------------------------------------------------
+\subsection{Inbound (EHR to module)}
+\begin{tabularx}{\textwidth}{|>{\ttfamily}p{2.2cm}|p{3.2cm}|Y|}
+\hline
+\hdr{Message} & \hdr{Meaning} & \hdr{Module action} \\ \hline
+ADT\textasciicircum A01 & Admit & Create patient stay; assign to room from PV1-3. \\ \hline
+ADT\textasciicircum A02 & Transfer & Move stay to the new room; free the old room. \\ \hline
+ADT\textasciicircum A03 & Discharge & End stay; mark room empty. \\ \hline
+ADT\textasciicircum A08 & Update patient information & Refresh stored patient details. \\ \hline
+\end{tabularx}
+\textit{Stretch: A04 (register), A11, A12 and A13 (cancel admit, transfer, discharge).}
+
+\subsection{Outbound (module to downstream receiver)}
+We propose an unsolicited observation report (\code{ORU^R01}) that carries the call event. The exact message type is one of the decisions to confirm with the mentor.
+
+\begin{lstlisting}[language={},caption={Outbound call event (ORU\textasciicircum R01)}]
+MSH|^~\&|SNCS|HOSP|EHR|HOSP|20261109093500||ORU^R01|CALL0001|P|2.5
+PID|1||12345^^^HOSP||SMITH^JOHN
+PV1|1|I|WARD1^101^A
+OBR|1|||NURSECALL^Nurse call event^L|||20261109093455
+OBX|1|ST|PRIORITY^Call priority^L||URGENT||||||F
+OBX|2|ST|STATUS^Call status^L||REQUESTED||||||F
+\end{lstlisting}
+
+\begin{tabularx}{\textwidth}{|>{\ttfamily}p{2.4cm}|Y|}
+\hline
+\hdr{Field} & \hdr{Source} \\ \hline
+PID, PV1 & Copied from the room roster for the room in the call event. \\ \hline
+OBR-4 & Fixed service code for a nurse call. \\ \hline
+OBR-7 & Time the call was made. \\ \hline
+OBX PRIORITY & Emergency, urgent or routine, from the call event. \\ \hline
+OBX STATUS & Requested, acknowledged or completed. \\ \hline
+MSH-10 & New unique control ID, stored in the outbox for retry and matching of the ACK. \\ \hline
+\end{tabularx}
+
+\subsection{HL7 v2 to FHIR mapping}
+\begin{tabularx}{\textwidth}{|>{\ttfamily}p{2.6cm}|p{4.2cm}|Y|}
+\hline
+\hdr{v2 source} & \hdr{FHIR target} & \hdr{Rule} \\ \hline
+PID-3 & Patient.identifier & Use system from the assigning authority. Write with a \emph{conditional update} on the identifier so replays do not create duplicates. \\ \hline
+PID-5 & Patient.name & Family and given parts. \\ \hline
+PID-7 & Patient.birthDate & Convert date format. \\ \hline
+PID-8 & Patient.gender & M to male, F to female, O to other, U to unknown. \\ \hline
+PV1-2 & Encounter.class & I to inpatient, O to ambulatory, E to emergency. \\ \hline
+PV1-3 & Encounter.location (Location) & Ward, room and bed become a Location resource. \\ \hline
+A01 / A02 / A03 & Encounter.status and period & Admit: in-progress. Transfer: update location. Discharge: finished, with end time. \\ \hline
+Call event & Task & Status requested, then updated. Links to the Patient and the room. \\ \hline
+\end{tabularx}
+
+% ------------------------------------------------------------------
+\section{Core Workflows}
+% ------------------------------------------------------------------
+\begin{warnbox}
+The code listings below are \textbf{illustrative sketches} that show the shape of each module. They have not been run. Check exact method names and indexing against the library documentation while implementing (for example, how \code{hl7} behaves when a segment is missing).
+\end{warnbox}
+
+\subsection{Workflow 1: receiving an ADT message}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.7\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \x/\n in {0/EHR,4.2/MLLP server,8.4/Parser + handlers,12.6/Database} {
+    \node[box,text width=2.4cm,fill=primary!12] (p\x) at (\x,0) {\textbf{\n}};
+    \draw[dashed,color=gray] (\x,-0.55) -- (\x,-8.0);
+  }
+  \draw[arr] (0,-1.2) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{ADT\textasciicircum A01 (framed)} (4.2,-1.2);
+  \draw[arr] (4.2,-2.3) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{parse and validate} (8.4,-2.3);
+  \draw[arr] (8.4,-3.4) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{new control ID? apply} (12.6,-3.4);
+  \draw[darr] (12.6,-4.5) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{stored} (8.4,-4.5);
+  \draw[darr] (8.4,-5.6) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{result} (4.2,-5.6);
+  \draw[darr] (4.2,-6.7) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{ACK (AA)} (0,-6.7);
+  \node[draw=accent,fill=accent!10,rounded corners=2pt,font=\scriptsize,align=center]
+    at (6.3,-7.6) {invalid message: reply AE or AR with an ERR segment, nothing is applied};
+\end{tikzpicture}}
+\caption{Message sequence for one inbound message.}
+\end{figure}
+
+\Needspace{9\baselineskip}
+How each situation is answered:
+\nopagebreak[4]
+
+\begin{tabularx}{\textwidth}{|p{4.9cm}|>{\ttfamily}p{1.4cm}|Y|}
+\hline
+\hdr{Situation} & \hdr{Reply} & \hdr{Action} \\ \hline
+Valid, new message & AA & Apply to roster, write to log. \\ \hline
+Valid, control ID already seen & AA & Reply again, but do \emph{not} apply twice. \\ \hline
+Required segment or field missing (101) & AE & Do not apply. Sender can fix and resend. \\ \hline
+Unsupported message type or event (200, 201) & AR & Reject. Log it. \\ \hline
+Wrong version or processing ID (203, 202) & AR & Reject. Log it. \\ \hline
+Cannot be parsed (100) & AR & Reject. Log raw bytes for debugging. \\ \hline
+Internal failure, for example database down (207) & AE & Sender should retry later. \\ \hline
+\end{tabularx}
+
+\begin{lstlisting}[language=Python,caption={Validation and ACK sketch (\texttt{v2/validator.py}, \texttt{v2/ack.py})}]
+import uuid
+from datetime import datetime
+
+REQUIRED = {"A01": ["PID", "PV1"], "A02": ["PID", "PV1"],
+            "A03": ["PID"], "A08": ["PID"]}
+
+class HL7Error(Exception):
+    def __init__(self, ack_code, err_code, text):
+        self.ack_code, self.err_code, self.text = ack_code, err_code, text
+
+def has_segment(msg, seg_id):
+    try:
+        msg.segments(seg_id)          # raises KeyError when absent
+        return True
+    except KeyError:
+        return False
+
+def validate(msg):
+    msh = msg.segment("MSH")
+    if str(msh[12]) != "2.5":
+        raise HL7Error("AR", "203", "Unsupported version")
+    event = str(msh[9][0][1])
+    if event not in REQUIRED:
+        raise HL7Error("AR", "201", f"Unsupported event {event}")
+    for seg in REQUIRED[event]:
+        if not has_segment(msg, seg):
+            raise HL7Error("AE", "101", f"Missing segment {seg}")
+    return event
+
+def build_ack(orig, code="AA", text="", err_code=None):
+    msh = orig.segment("MSH")
+    now = datetime.now().strftime("%Y%m%d%H%M%S")
+    lines = [f"MSH|^~\\&|SNCS|HOSP|{msh[3]}|{msh[4]}|{now}||"
+             f"ACK^{msh[9][0][1]}|{uuid.uuid4().hex[:12]}|P|2.5",
+             f"MSA|{code}|{msh[10]}|{text}"]
+    if err_code:
+        lines.append(f"ERR|||{err_code}^^HL70357|E")
+    return "\r".join(lines) + "\r"
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={MLLP server sketch (\texttt{mllp/server.py})}]
+import asyncio, hl7
+
+SB, EB, CR = b"\x0b", b"\x1c", b"\x0d"
+
+async def handle_client(reader, writer):
+    while True:
+        try:
+            frame = await reader.readuntil(EB + CR)
+        except asyncio.IncompleteReadError:
+            break
+        raw = frame.strip(SB + EB + CR).decode("utf-8", errors="replace")
+        try:
+            msg = hl7.parse(raw)
+            event = validate(msg)
+            if await log_is_new(msg):              # unique MSH-10
+                await apply_adt(event, msg)        # updates PostgreSQL
+            reply = build_ack(msg, "AA")
+        except HL7Error as e:
+            reply = build_ack(msg, e.ack_code, e.text, e.err_code)
+        except Exception:
+            reply = build_ack(msg, "AE", "Internal error", "207")
+        writer.write(SB + reply.encode() + EB + CR)
+        await writer.drain()
+    writer.close()
+
+async def main():
+    server = await asyncio.start_server(handle_client, "0.0.0.0", 2575)  # ssl=ctx for TLS
+    async with server:
+        await server.serve_forever()
+\end{lstlisting}
+\textit{Note:} if \code{hl7.parse} itself fails, \code{msg} does not exist, so the real code needs a separate branch that answers AR using the raw text. This is one of the edge cases to cover in week 4.
+
+\subsection{Workflow 2: sending a call event}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.7\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \x/\n in {0/Call-event source,4.2/HL7 module,8.4/Receiver,12.6/FHIR server} {
+    \node[box,text width=2.4cm,fill=primary!12] (p\x) at (\x,0) {\textbf{\n}};
+    \draw[dashed,color=gray] (\x,-0.55) -- (\x,-8.0);
+  }
+  \draw[arr] (0,-1.2) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{call event: room 101, urgent} (4.2,-1.2);
+  \node[draw=primary,fill=lightbg,rounded corners=2pt,font=\scriptsize,align=center]
+    at (4.2,-2.2) {look up patient in room 101};
+  \draw[arr] (4.2,-3.3) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{ORU\textasciicircum R01 (framed)} (8.4,-3.3);
+  \draw[darr] (8.4,-4.4) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{ACK (AA)} (4.2,-4.4);
+  \draw[arr] (4.2,-5.5) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{PUT Task (requested)} (12.6,-5.5);
+  \node[draw=accent,fill=accent!10,rounded corners=2pt,font=\scriptsize,align=center]
+    at (6.3,-6.8) {no ACK, AE or timeout: keep in outbox and retry with backoff};
+\end{tikzpicture}}
+\caption{Message sequence for one outbound call event.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.68\textwidth}{!}{%
+\begin{tikzpicture}
+  \node[circle,fill=ink,inner sep=2pt] (start) at (-1.4,0) {};
+  \node[state] (q) at (0,0) {Queued};
+  \node[state] (sent) at (5.2,0) {Sent};
+  \node[state,fill=primary!15] (done) at (10.4,0) {Acknowledged};
+  \node[state] (retry) at (5.2,-3) {Waiting to retry};
+  \node[state,fill=accent!15,draw=accent] (dead) at (10.4,-3) {Dead letter};
+  \draw[arr] (start) -- (q);
+  \draw[arr] (q) -- node[above,font=\scriptsize]{send} (sent);
+  \draw[arr] (sent) -- node[above,font=\scriptsize]{ACK = AA} (done);
+  \draw[arr] ([xshift=0.35cm]sent.south) -- node[right,font=\scriptsize]{timeout or AE} ([xshift=0.35cm]retry.north);
+  \draw[arr] ([xshift=-0.35cm]retry.north) -- node[left,font=\scriptsize]{after backoff} ([xshift=-0.35cm]sent.south);
+  \draw[arr] (sent.south east) -- node[above right,pos=0.55,font=\scriptsize]{AR} (dead.north west);
+  \draw[arr] (retry.east) -- node[below,font=\scriptsize]{too many tries} (dead.west);
+\end{tikzpicture}}
+\caption{Life cycle of an outbound message in the outbox.}
+\end{figure}
+
+\begin{lstlisting}[language=Python,caption={Outbound client and outbox sketch (\texttt{mllp/client.py}, \texttt{outbox/worker.py})}]
+async def send_mllp(host, port, payload: str, timeout=5.0) -> str:
+    reader, writer = await asyncio.open_connection(host, port)   # ssl=ctx for TLS
+    try:
+        writer.write(SB + payload.encode() + EB + CR)
+        await writer.drain()
+        frame = await asyncio.wait_for(reader.readuntil(EB + CR), timeout)
+        return frame.strip(SB + EB + CR).decode()
+    finally:
+        writer.close()
+        await writer.wait_closed()
+
+async def outbox_loop():
+    while True:
+        for item in await db.fetch_due_outbox():        # next_attempt_at <= now()
+            try:
+                ack = hl7.parse(await send_mllp(HOST, PORT, item.payload))
+                code = str(ack.segment("MSA")[1])
+                if code == "AA":
+                    await db.mark_done(item)
+                elif code == "AE":
+                    await db.schedule_retry(item)       # backoff; dead-letter after N tries
+                else:
+                    await db.dead_letter(item, reason=f"rejected: {code}")
+            except (OSError, asyncio.TimeoutError):
+                await db.schedule_retry(item)
+        await asyncio.sleep(1)
+\end{lstlisting}
+
+\subsection{Workflow 3: keeping FHIR in step}
+\begin{enumerate}
+  \item After an ADT message is applied, the mapper builds Patient, Location and Encounter resources.
+  \item The client writes them using \textbf{conditional update} on the patient identifier, so a replayed message changes nothing.
+  \item A call event creates a FHIR \code{Task} with status \code{requested}; later events update it to \code{in-progress} and \code{completed}, with start and end times.
+  \item If the FHIR server is down, the write goes to the same outbox table and is retried. HL7 v2 processing never waits for FHIR.
+\end{enumerate}
+
+\subsubsection{Finding the assigned nurse}
+Standard FHIR \code{CareTeam} resources are not generally searchable by room. The safer chain is:
+\begin{center}
+Room $\rightarrow$ current \code{Encounter} (location) $\rightarrow$ \code{Patient} $\rightarrow$ \code{CareTeam} $\rightarrow$ \code{Practitioner}
+\end{center}
+FHIR support varies, so this lookup stays inside \code{fhir/client.py}, with an assignment table in PostgreSQL as the fallback.
+
+% ------------------------------------------------------------------
+\section{Reliability, Security and Conformance}
+% ------------------------------------------------------------------
+\begin{description}[leftmargin=1em,itemsep=0pt,parsep=2pt]
+  \item[Idempotency.] The message control ID (MSH-10) is stored with a unique constraint. A resent message gets a normal ACK but is never applied twice.
+  \item[Ordering.] A02 before A01 for the same patient, or a discharge for an unknown patient, is handled predictably (for example AE with a clear text) and logged.
+  \item[Durability.] Outbound messages are written to the outbox \emph{before} sending, so a crash loses nothing.
+  \item[Retry with backoff.] Waits grow (for example 1, 2, 4, 8 seconds, capped) with a maximum number of attempts, then dead-letter.
+  \item[Timeouts and slow peers.] Every network read has a timeout; a stuck connection never blocks others.
+  \item[Encoding and time.] Read messages as UTF-8 with replacement for bad bytes; keep timestamps in one time zone internally.
+  \item[Version tolerance.] Accept unknown extra fields and segments; reject only what we cannot process.
+  \item[Transport security.] TLS on the MLLP connection with a certificate, using Python's \code{ssl} support.
+  \item[Privacy in logs.] The message log holds raw messages, so it is only for synthetic data. Application logs print identifiers, not names.
+  \item[Observability.] Every message has a log row: direction, type, control ID, ACK code, time. The CLI can show and replay them.
+\end{description}
+
+% ------------------------------------------------------------------
+\section{Data Model}
+% ------------------------------------------------------------------
+\begin{tabularx}{\textwidth}{|>{\ttfamily}p{3.2cm}|Y|}
+\hline
+\hdr{Table} & \hdr{Key fields} \\ \hline
+message\_log & id, direction (in or out), control\_id (unique per direction), message\_type, raw, ack\_code, error\_code, received\_at \\ \hline
+room & id, ward, room, bed, status (empty or occupied) \\ \hline
+patient\_stay & patient\_id (PID-3), name, room\_id, admitted\_at, discharged\_at \\ \hline
+assignment & stay\_id, practitioner\_ref, role (primary or backup), fallback for FHIR lookup \\ \hline
+call\_event & id, room\_id, priority, status, created\_at, fhir\_task\_id \\ \hline
+outbox & id, target (hl7 or fhir), payload, control\_id, attempts, next\_attempt\_at, status \\ \hline
+dead\_letter & outbox\_id, reason, failed\_at \\ \hline
+\end{tabularx}
+
+% ------------------------------------------------------------------
+\section{Team Organisation}
+% ------------------------------------------------------------------
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{2.6cm}|Y|Y|}
+\hline
+\hdr{} & \hdr{Member A: \memberA{}} & \hdr{Member B: \memberB{}} \\ \hline
+Focus & Inbound pipeline and storage & Outbound pipeline, FHIR and tooling \\ \hline
+Owns & MLLP server, parser, validator, ACK builder, ADT handlers, message log, idempotency, roster, call-event interface, CLI tools & Simulators, MLLP client, ORU builder, outbox and retry, v2-to-FHIR mapper, FHIR client and Task sync, conformance test suite \\ \hline
+Shared & Sample message corpus, design reviews, TLS, load and failure testing, documentation, demo & Same \\ \hline
+\end{tabularx}
+\textit{Suggested split; swap it to suit your strengths.}
+
+\medskip
+\textbf{Working agreements}
+\begin{itemize}
+  \item Agree the \textbf{database schema, message log format and internal function signatures} together early in week 2.
+  \item One repository, short-lived branches, and every change reviewed by the other person.
+  \item \textbf{Integrate every week} with a short demo to each other; show the mentor at milestones.
+  \item Pair on the two riskiest parts: ACK and error handling, and outbox with retry.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{12-Week Implementation Plan}
+% ------------------------------------------------------------------
+\textbf{Effort budget.} Two people for 12 weeks is 24 person-weeks. At roughly 10 hours per person per week (adjust to your timetable) that is about 240 hours.
+
+\subsection{Timeline overview}
+\begin{figure}[H]
+\centering
+\resizebox{0.78\textwidth}{!}{%
+\begin{ganttchart}[
+  hgrid, vgrid,
+  x unit=0.62cm, y unit title=0.5cm, y unit chart=0.3cm,
+  title label font=\footnotesize\bfseries,
+  bar label font=\footnotesize,
+  milestone label font=\footnotesize\bfseries,
+  bar/.append style={fill=primary,draw=primary},
+  milestone/.append style={fill=accent,draw=accent}
+]{1}{12}
+  \gantttitle{Week}{12}\\
+  \gantttitlelist{1,...,12}{1}\\
+  \ganttbar[bar/.append style={fill=black!15,draw=black}]{Setup, HL7 study, corpus}{1}{1}\\
+  \ganttbar{MLLP server + parser}{2}{3}\\
+  \ganttbar{Validation + AE/AR + ERR}{4}{4}\\
+  \ganttbar{Idempotency + message log}{5}{5}\\
+  \ganttbar{Roster + call-event interface}{6}{6}\\
+  \ganttbar{FHIR client + Task sync}{7}{8}\\
+  \ganttbar{CLI tools (replay, inspect)}{10}{10}\\
+  \ganttbar[bar/.append style={fill=black!45,draw=black!45}]{Simulators + MLLP client}{1}{3}\\
+  \ganttbar[bar/.append style={fill=black!45,draw=black!45}]{ACK/ORU builders, ACK parsing}{3}{4}\\
+  \ganttbar[bar/.append style={fill=black!45,draw=black!45}]{Outbox, retry, dead-letter}{5}{5}\\
+  \ganttbar[bar/.append style={fill=black!45,draw=black!45}]{ORU call-event pipeline}{6}{6}\\
+  \ganttbar[bar/.append style={fill=black!45,draw=black!45}]{v2-to-FHIR mapping}{7}{8}\\
+  \ganttbar[bar/.append style={fill=black!45,draw=black!45}]{Conformance test suite}{10}{10}\\
+  \ganttbar[bar/.append style={fill=black!15,draw=black}]{Robustness, TLS, fuzzing}{9}{9}\\
+  \ganttbar[bar/.append style={fill=black!15,draw=black}]{Load test + failure drills}{11}{11}\\
+  \ganttbar[bar/.append style={fill=black!15,draw=black}]{Docs + final demo}{12}{12}\\
+  \ganttmilestone{M1 ADT in, stored, ACK}{3}\\
+  \ganttmilestone{M2 End-to-end path}{6}\\
+  \ganttmilestone{M3 Feature freeze}{10}\\
+  \ganttmilestone{M4 Final demo}{12}
+\end{ganttchart}}
+\caption{Black bars: Member A. Dark grey bars: Member B. Light grey bars with outline: both members.}
+\end{figure}
+
+\subsection{Week-by-week plan}
+\small
+\begin{longtable}{|>{\bfseries}p{0.8cm}|p{5.1cm}|p{5.1cm}|p{5.0cm}|}
+\hline
+\hdr{Wk} & \hdr{Member A (inbound)} & \hdr{Member B (outbound, FHIR)} & \hdr{Outcome} \\ \hline
+\endhead
+1 & Repo, Docker Compose (Postgres, HAPI FHIR); collect sample valid and invalid ADT messages; read the v2 spec for MSH, PID, PV1, MSA, ERR & Study MLLP framing; simulator skeleton; read FHIR Patient, Encounter, Task & Stack starts with one command; sample corpus in repo \\ \hline
+2 & Asyncio MLLP server: framing, several messages per connection, fixed ACK AA. \textbf{Both:} agree schema and function signatures & EHR simulator that sends ADT messages; MLLP client function & Simulator sends, server replies \\ \hline
+3 & Parser; A01 and A03 handlers; database models and migrations & ACK builder; ORU builder; unit tests for builders & \textbf{M1:} admit message is stored and acknowledged \\ \hline
+4 & Validator with error codes; AE and AR replies with \code{ERR}; handle unparseable input; A02 and A08 & Outbound client reads and interprets ACK (AA, AE, AR); receiver simulator & Bad messages get the correct NACK \\ \hline
+5 & Idempotency on control ID; message log; ordering rules & Outbox table, retry with backoff, dead-letter & Replays do nothing twice; outbound survives a restart \\ \hline
+6 & Roster query; call-event interface (function and CLI) & Wire call event to ORU, outbox and send & \textbf{M2 (mentor review):} ADT in, call event in, ORU out, ACK back \\ \hline
+7 & FHIR client: conditional update, retries; seed HAPI with test data & v2-to-FHIR mapper for Patient and Encounter and Location, with tests & Admit appears as FHIR resources \\ \hline
+8 & Nurse lookup via CareTeam with local fallback; FHIR outbox integration & Call event to FHIR Task; status updates and times & Task visible in HAPI; FHIR outage does not block HL7 \\ \hline
+9 & \multicolumn{2}{p{10.5cm}}{\textbf{Both:} TLS on MLLP; encoding and version tolerance; fuzz and property tests (random and broken messages); timeouts and slow-peer handling} & Module survives bad input \\ \hline
+10 & CLI: replay messages from a file, show message log, show roster; finish features & Conformance test suite covering every message and reply case & \textbf{M3: feature freeze} \\ \hline
+11 & \multicolumn{2}{p{10.5cm}}{\textbf{Both:} load test (for example 50 messages per second); failure drills (kill FHIR, drop the connection mid-message, restart during retries); fix bugs} & Test report with measured numbers \\ \hline
+12 & \multicolumn{2}{p{10.5cm}}{\textbf{Both:} final report, README and setup guide, demo rehearsal, buffer for slipped work} & \textbf{M4:} final demo \\ \hline
+\end{longtable}
+\normalsize
+
+\begin{callout}
+\textbf{Built-in slack.} Week 10 is a feature freeze and week 12 is deliberately light. If the mentor says only HL7 v2 is required, weeks 7--8 become extra hardening: more message types (A04, A11--A13), a stricter \code{hl7apy} validation profile, and more tests. If a week slips, cut the FHIR Task and A08 first.
+\end{callout}
+
+% ------------------------------------------------------------------
+\section{Testing and Success Targets}
+% ------------------------------------------------------------------
+\textbf{Testing approach}
+\begin{itemize}
+  \item \textbf{Unit tests} for the parser, validator, ACK builder, ORU builder and mapper, using the sample corpus.
+  \item \textbf{Table-driven reply tests:} every row of the reply table above has a test.
+  \item \textbf{Property and fuzz tests} (hypothesis): random field values, missing segments and truncated frames must never crash the server.
+  \item \textbf{Integration tests} against Docker Compose (Postgres, HAPI FHIR) and the simulators.
+  \item \textbf{Failure drills:} stop the FHIR server, drop a connection mid-frame, restart during retries.
+\end{itemize}
+
+\textbf{Success targets.} These are proposed goals measured on our local test bed in week 11. They are not claims about a real hospital.
+
+\begin{tabularx}{\textwidth}{|Y|p{4.4cm}|}
+\hline
+\hdr{Metric} & \hdr{Target} \\ \hline
+Valid sample messages accepted with AA & 100\% \\ \hline
+Invalid sample messages answered with the correct AE or AR and error code & 100\% \\ \hline
+Replayed messages applied twice & 0 \\ \hline
+Server crashes under fuzzed input & 0 \\ \hline
+Outbound messages lost across a restart & 0 \\ \hline
+ADT message to ACK (local, one message) & $<$ 100 ms \\ \hline
+Sustained throughput on the test bed & 50 messages per second \\ \hline
+FHIR outage: HL7 messages still acknowledged & Yes \\ \hline
+\end{tabularx}
+
+% ------------------------------------------------------------------
+\section{Risks and Mitigations}
+% ------------------------------------------------------------------
+\begin{tabularx}{\textwidth}{|p{3.6cm}|Y|Y|}
+\hline
+\hdr{Risk} & \hdr{Impact} & \hdr{Mitigation} \\ \hline
+HL7 spec is large and detailed & Slow start, wrong field choices & Limit to four ADT events; keep a mapping table; check against the spec each week. \\ \hline
+Library behaviour differs from what we expect & Bugs in parsing and indexing & Write small tests for every field we read; the corpus catches surprises early. \\ \hline
+Unclear requirements (FHIR, outbound type) & Rework & Confirm the open decisions with the mentor in week 1. \\ \hline
+No real hospital sample data & Weak realism & Build a varied synthetic corpus, including messy and invalid cases. \\ \hline
+Late integration & Demo fails & Weekly integration; milestones M1 and M2 early. \\ \hline
+Scope creep & Unfinished core & Fixed message catalogue; feature freeze at week 10. \\ \hline
+Exams or illness of one member & Lost capacity & Pair on risky parts; write documentation as we go; week-12 buffer. \\ \hline
+Privacy & Compliance concern & Synthetic data only; no names in application logs. \\ \hline
+\end{tabularx}
+
+% ------------------------------------------------------------------
+\section{Demo Plan (about 3 minutes)}
+% ------------------------------------------------------------------
+The demo runs in terminals. No user interface is needed.
+
+\begin{enumerate}
+  \item Start the module, then run the EHR simulator. It sends an admit message; the module logs it and the simulator prints \textbf{AA}.
+  \item Show the room roster with the CLI: ``SMITH, JOHN'' is in room 101.
+  \item Send a broken message (missing \code{PV1}); the reply is \textbf{AE} with error 101. Send an unsupported event; the reply is \textbf{AR}.
+  \item Replay the first message; the reply is AA, and the roster shows no duplicate.
+  \item Send a call event; the receiver simulator prints the \code{ORU^R01} and returns AA.
+  \item Query the FHIR server (curl or HAPI's own test page): Patient, Encounter and Task exist.
+  \item Stop the receiver and send another call event; the CLI shows it waiting in the outbox. Restart the receiver; it is delivered.
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\section{Future Work}
+% ------------------------------------------------------------------
+\begin{itemize}
+  \item Connect the call-event interface to real buttons or an application built by another team.
+  \item More message types: A04, A11 to A13, and master file messages for staff.
+  \item Check the alert message against the IHE alert-communication profile.
+  \item Production interface engine, security review and compliance work before any real hospital or clinical use.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Conclusion}
+% ------------------------------------------------------------------
+The HL7 communication module is the bridge between a nurse call system and the hospital's record system. By limiting scope to this module, defining a small and exact message catalogue, and investing in acknowledgements, validation, idempotency and retry, a two-person team can deliver something that is small, correct and well tested in 12 weeks. The module's value is that messages are never silently lost, never applied twice, and always answered correctly.
+
+\subsection*{Useful references}
+HL7 standards \url{https://www.hl7.org/}; FHIR specification \url{https://hl7.org/fhir/}; HAPI FHIR \url{https://hapifhir.io/}; python-hl7 \url{https://python-hl7.readthedocs.io/}; hl7apy \url{https://crs4.github.io/hl7apy/}.
+
+\end{document}

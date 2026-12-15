@@ -1,0 +1,250 @@
+\documentclass[10pt,a4paper]{article}
+
+% ------------------------------------------------------------------
+%  Packages
+% ------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[top=1.7cm,bottom=1.7cm,left=1.8cm,right=1.8cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{tabularx,booktabs,longtable}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage{pgfgantt}
+\usepackage[hidelinks]{hyperref}
+
+% ------------------------------------------------------------------
+%  Configuration
+% ------------------------------------------------------------------
+\newcommand{\projectTitle}{HL7 Integration Gateway for Smart Nurse Call System}
+\newcommand{\companyName}{Norris Automation}
+\newcommand{\memberA}{Abhinave P B}
+\newcommand{\memberB}{Sreehari P S}
+\newcommand{\mentor}{[Internship Head Name]}
+
+% ------------------------------------------------------------------
+%  Styling & Colors
+% ------------------------------------------------------------------
+\definecolor{primary}{HTML}{0B3C5D}       % Deep Healthcare Blue
+\definecolor{secondary}{HTML}{328CC1}     % Tech Blue
+\definecolor{darkslate}{HTML}{1D2731}     % Dark Slate Text
+\definecolor{accentgold}{HTML}{D9B310}     % Milestone Gold
+\definecolor{successgreen}{HTML}{1E6F50}  % Completed Green
+\definecolor{lightgrey}{HTML}{F9FAFB}      % Card Background
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt}
+\setlength{\tabcolsep}{4pt}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\titleformat{\section}{\sffamily\large\bfseries\color{primary}}{\thesection}{0.6em}{}[\vspace{-2pt}\color{secondary}\rule{\textwidth}{0.8pt}]
+\titleformat{\subsection}{\sffamily\normalsize\bfseries\color{primary}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{0.9em}{0.35em}
+\titlespacing*{\subsection}{0pt}{0.6em}{0.2em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{primary}\textbf{\companyName} \textbar\ \projectTitle}
+\fancyhead[R]{\sffamily\footnotesize\color{gray}10-Week Full-Scope Execution Plan}
+\fancyfoot[C]{\sffamily\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+
+\newtcolorbox{infobox}[1][]{enhanced,breakable,colback=lightgrey,colframe=primary,
+  boxrule=0pt,leftrule=3.5pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,#1}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% ------------------------------------------------------------------
+%  Header Block
+% ------------------------------------------------------------------
+\begin{minipage}[t]{0.66\textwidth}
+  {\sffamily\fontsize{17}{21}\selectfont\bfseries\color{primary} 10-Week Project Execution Plan\par}
+  \vspace{0.12cm}
+  {\sffamily\large\color{secondary}\textbf{\projectTitle\ (Full Scope)}\par}
+  \vspace{0.08cm}
+  {\sffamily\small\color{darkslate}\textbf{Organization:} \companyName\ \textbar\ \textbf{Timeline:} Weeks 1--10 (Reference Roadmap)\par}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\textwidth}
+  \raggedleft
+  \sffamily\footnotesize
+  \textbf{Team:} \memberA\ \& \memberB\\
+  \textbf{Mentor:} \mentor\\
+  \textbf{Stack:} Python 3.12, FastAPI,\\
+  PostgreSQL / SQLite, HAPI FHIR
+\end{minipage}
+
+\vspace{0.22cm}
+\hrule height 1.2pt \relax
+\vspace{0.22cm}
+
+% ------------------------------------------------------------------
+%  1. What We Are Building (Simple Summary + Full Scope)
+% ------------------------------------------------------------------
+\section{What We Are Building (Full Scope Overview)}
+
+\begin{infobox}
+\textbf{In Simple Words:} Our module acts as the translator between the hospital's main patient database (EHR) and the Norris Smart Nurse Call System. When a patient is admitted, moved, or discharged, our module keeps an updated room list. When a patient presses a bedside call button, the Norris Nurse Screen fetches the patient's name, risk tags, and assigned nurse from our module, and our module logs the call event back to the hospital system.
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Receive Hospital Updates (HL7 v2.5 over MLLP):} Async network listener (port 2575 + TLS), parser \& strict validator (\code{python-hl7}, \code{hl7apy}), admission/transfer/discharge/update handlers (\code{A01/A02/A03/A08}), standard \code{AA/AE/AR} replies with \code{ERR} codes, duplicate protection (\code{MSH-10}), and full message history log.
+  \item \textbf{Feed the Norris Nurse Screen (Southbound FastAPI):} Clean REST endpoints (\code{/roster/active}, \code{/roster/bed/\{bed\_id\}}, \code{/events/call-alert}, \code{/events/call-resolved}, \code{/gateway/health}) with auto-generated Swagger/OpenAPI docs.
+  \item \textbf{Send Call Logs Back Safely (Outbound \code{ORU\textasciicircum R01} \& Retry Queue):} Outgoing HL7 message builder, MLLP client, persistent \code{outbox} table, automatic retry backoff (\code{1s, 2s, 4s, 8s}), and \code{dead\_letter} quarantine.
+  \item \textbf{Modern FHIR R4 Support:} Converter to FHIR R4 (\code{Patient}, \code{Location}, \code{Encounter}, \code{Task}), safe conditional writes to HAPI FHIR via outbox, and nurse lookup (\code{CareTeam}/\code{Practitioner} with local fallback table).
+  \item \textbf{Simulators, Test Screen \& Final Handover:} Fake Hospital EHR sender, fake downstream receiver, Nurse Station Test Harness UI, malformed-packet crash tests, outage drills, latency verification ($<80\,$ms), Docker packaging, and Developer Guide.
+\end{itemize}
+\end{infobox}
+
+% ------------------------------------------------------------------
+%  2. 10-Week Timeline Chart
+% ------------------------------------------------------------------
+\section{10-Week Schedule Overview}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.97\textwidth}{!}{%
+\begin{ganttchart}[
+  hgrid, vgrid,
+  x unit=0.88cm, y unit title=0.52cm, y unit chart=0.33cm,
+  title label font=\footnotesize\bfseries,
+  bar label font=\scriptsize,
+  milestone label font=\footnotesize\bfseries,
+  bar/.append style={fill=secondary,draw=primary},
+  milestone/.append style={fill=accentgold,draw=primary}
+]{1}{10}
+  \gantttitle{Project Week}{10}\\
+  \gantttitlelist{1,...,10}{1}\\
+  \ganttbar[bar/.append style={fill=successgreen,draw=primary}]{W1: Understanding, Setup, Samples \& DB/API Plan [Done]}{1}{1}\\
+  \ganttbar{W2: Network Listener (MLLP) \& Hospital EHR Simulator}{2}{2}\\
+  \ganttbar{W3: Patient Admit/Discharge (A01/A03) \& ACK Replies}{3}{3}\\
+  \ganttbar{W4: Transfers/Updates (A02/A08), Errors \& Duplicate Guard}{4}{4}\\
+  \ganttbar{W5: Norris Nurse Screen Web API (FastAPI + Swagger)}{5}{5}\\
+  \ganttbar{W6: Outbound Call Logs (ORU\textasciicircum R01) \& Retry Queue}{6}{6}\\
+  \ganttbar{W7: Modern FHIR R4 Sync \& Nurse Lookup}{7}{7}\\
+  \ganttbar{W8: Nurse Screen Test UI \& End-to-End Integration}{8}{8}\\
+  \ganttbar{W9: TLS Security, Stress/Crash Tests \& Failure Drills}{9}{9}\\
+  \ganttbar{W10: Docker Packaging, Guides \& Final Live Demo}{10}{10}\\
+  \ganttmilestone{M1: Admit/Discharge Stored \& Replied}{3}\\
+  \ganttmilestone{M2: Nurse Screen API Live}{5}\\
+  \ganttmilestone{M3: Outbound Alerts + FHIR Working}{7}\\
+  \ganttmilestone{M4: Full Demo Ready}{10}
+\end{ganttchart}}
+\caption{10-Week Full-Scope Schedule (W1 Completed; W2--W10 Execution Plan).}
+\end{figure}
+
+% ------------------------------------------------------------------
+%  3. Week-by-Week Breakdown (Weeks 1 to 10)
+% ------------------------------------------------------------------
+\section{Detailed Week-by-Week Work Breakdown}
+
+\small
+\begin{longtable}{|>{\bfseries}p{1.1cm}|p{2.8cm}|p{4.6cm}|p{4.6cm}|p{2.5cm}|}
+\hline
+\rowcolor{lightgrey} \textbf{Week} & \textbf{Plain-English Goal} & \textbf{\memberA\ (Core \& Inbound)} & \textbf{\memberB\ (APIs, Outbound \& QA)} & \textbf{End-of-Week Output} \\ \hline
+\endhead
+
+Week 1 \newline {\color{successgreen}\scriptsize (Done)} &
+Understand the flow, set up coding tools, and plan tables/APIs. &
+$\bullet$ Study HL7 v2.5 patient messages (\code{A01/A02/A03/A08}) \& replies.\newline
+$\bullet$ Design database tables (\code{room}, \code{patient\_stay}, \code{message\_log}, \code{assignment}, \code{call\_event}, \code{outbox}, \code{dead\_letter}). &
+$\bullet$ Set up Python project folders \& Docker containers (PostgreSQL, HAPI FHIR).\newline
+$\bullet$ Create fake patient sample messages.\newline
+$\bullet$ Plan Nurse Screen REST API endpoints. &
+Setup ready; DB tables \& API plan agreed; sample messages created. \\ \hline
+
+Week 2 &
+Build network listener and a fake hospital sender to pass messages. &
+$\bullet$ Build async MLLP TCP server (port 2575) to receive framed HL7 messages (\code{0x0B...0x1C0x0D}) across concurrent connections. &
+$\bullet$ Build Hospital EHR Simulator that sends fake HL7 messages over TCP.\newline
+$\bullet$ Add initial connection \& framing tests. &
+Fake hospital sends HL7 text; module receives it cleanly. \\ \hline
+
+Week 3 &
+Read Admissions/Discharges and reply ``Accepted'' (\code{AA}). &
+$\bullet$ Add HL7 parser (\code{python-hl7}) and handlers for \code{A01} (Admit) \& \code{A03} (Discharge) updating room status via SQLAlchemy/Alembic. &
+$\bullet$ Build positive reply (\code{ACK AA}) generator.\newline
+$\bullet$ Write unit tests checking admit \& discharge updates in DB. &
+\textbf{M1:} Admit \& discharge update the room list and send valid \code{AA} replies. \\ \hline
+
+Week 4 &
+Handle room transfers, updates, bad messages, and duplicates. &
+$\bullet$ Add \code{A02} (Transfer) \& \code{A08} (Update) handlers.\newline
+$\bullet$ Add duplicate check (\code{MSH-10} unique ID), ordering guards, and audit \code{message\_log}. &
+$\bullet$ Add strict validator (\code{hl7apy}) + tolerance.\newline
+$\bullet$ Build \code{AE}/\code{AR} error replies with Table 0357 \code{ERR} codes \& safe unparseable handling. &
+Bad messages get clear error replies; repeat messages do not duplicate data. \\ \hline
+
+Week 5 &
+Let the Norris Nurse Screen fetch patient info via a web API. &
+$\bullet$ Build database query functions for live ward/bed rosters and call-event recording. &
+$\bullet$ Build FastAPI + Pydantic v2 endpoints (\code{/roster/active}, \code{/roster/bed/\{bed\_id\}}, \code{/events/call-alert}, \code{/events/call-resolved}, \code{/gateway/health}) + Swagger docs. &
+\textbf{M2:} Nurse screen can call the API and get patient name, risk tags \& nurse. \\ \hline
+
+Week 6 &
+Send call alerts back to the hospital and retry if offline. &
+$\bullet$ Build outbound \code{ORU\textasciicircum R01} call-report message generator and async MLLP sender client (reading \code{AA/AE/AR} replies). &
+$\bullet$ Build persistent \code{outbox} queue, retry worker (\code{1s, 2s, 4s, 8s} backoff) \& \code{dead\_letter} table.\newline
+$\bullet$ Build Downstream Receiver Simulator. &
+Call events safely reach the receiver and survive temporary downtime. \\ \hline
+
+Week 7 &
+Sync patient \& call data to modern FHIR format and find nurse. &
+$\bullet$ Build idempotent FHIR client (\code{fhirpy}/\code{httpx}) using conditional updates.\newline
+$\bullet$ Route FHIR writes via \code{outbox} so FHIR outages never block HL7 v2. &
+$\bullet$ Build v2-to-FHIR R4 mapper (\code{Patient}, \code{Location}, \code{Encounter}, \code{Task}).\newline
+$\bullet$ Add nurse lookup (\code{CareTeam}/\code{Practitioner} + SQL fallback). &
+\textbf{M3:} Patients, rooms, calls (\code{Task}) and nurse info sync to HAPI FHIR. \\ \hline
+
+Week 8 &
+Build a simple test Nurse Screen UI and connect everything end-to-end. &
+$\bullet$ Connect all internal components end-to-end (EHR Sim $\rightarrow$ MLLP $\rightarrow$ DB $\rightarrow$ FastAPI $\rightarrow$ ORU + FHIR) and fix integration issues. &
+$\bullet$ Build lightweight \textbf{Nurse Station Test Harness} UI (click call trigger $\rightarrow$ view patient details live).\newline
+$\bullet$ Run automated end-to-end \code{pytest} tests. &
+Complete working pipeline visible on a live test nurse dashboard. \\ \hline
+
+Week 9 &
+Add TLS encryption, crash-proof fuzz tests, and failure drills. &
+$\bullet$ Enable TLS encryption (\code{ssl}) on MLLP connections.\newline
+$\bullet$ Run malformed/truncated packet fuzz tests, UTF-8 encoding checks \& slow-peer timeouts. &
+$\bullet$ Run failure drills (stop FHIR server, drop TCP mid-frame, restart during outbox retries).\newline
+$\bullet$ Measure latency ($<80\,$ms) \& throughput targets. &
+Verified zero crashes, zero lost alerts, and fast response under stress. \\ \hline
+
+Week 10 &
+Package with Docker, write clear guides, and give final demo. &
+$\bullet$ Finalize Docker Compose one-command startup, config cleanup, and setup/operations docs. &
+$\bullet$ Polish Developer Guide, README, and OpenAPI/Swagger docs for Norris app team.\newline
+$\bullet$ Rehearse and present final live demo. &
+\textbf{M4:} Complete packaged module, docs, and final live demonstration. \\ \hline
+\end{longtable}
+\normalsize
+
+% ------------------------------------------------------------------
+%  4. Final Success Targets (Week 10)
+% ------------------------------------------------------------------
+\section{Final Success Targets (End of Week 10)}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{|p{5.2cm}|p{3.0cm}|Y|}
+\hline
+\rowcolor{lightgrey} \textbf{Target} & \textbf{Goal} & \textbf{How We Verify} \\ \hline
+Reply Speed (Admit to ACK) & $< 80\,$ms & Time measured locally on synthetic message bursts. \\ \hline
+Valid / Error Reply Accuracy & 100\% accurate & Automated tests covering every \code{AA}, \code{AE}, and \code{AR} case. \\ \hline
+Duplicate Message Safety & 0 duplicates & Replaying identical messages produces no duplicate patient stays. \\ \hline
+Crash Safety on Bad Input & 0 crashes & Sending broken/cut-off network packets over TCP. \\ \hline
+No Lost Call Alerts & 100\% delivered & Turning off the receiver, sending alerts, turning it back on, and checking delivery. \\ \hline
+Final Handover Items & 4 deliverables & Packaged Gateway service, EHR/Receiver simulators, Test Nurse UI, Developer/API docs. \\ \hline
+\end{tabularx}
+\end{table}
+
+\end{document}
